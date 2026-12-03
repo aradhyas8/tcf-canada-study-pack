@@ -283,7 +283,7 @@ export default function App() {
               {section.subs.length > 0 && (
                 <Tabs value={sub?.id} onValueChange={(v) => go({ section: section.id, sub: v })}>
                   <TabsList variant="line" className="h-auto max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
-                    {section.subs.map((s) => <TabsTrigger key={s.id} value={s.id} className="flex-none">{s.label}</TabsTrigger>)}
+                    {section.subs.map((s) => <TabsTrigger key={s.id} value={s.id} className="h-7 flex-none">{s.label}</TabsTrigger>)}
                   </TabsList>
                 </Tabs>
               )}

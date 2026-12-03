@@ -5,11 +5,13 @@ import plan from './pages/plan.mdx'
 import lrPlan from './pages/lr-plan.mdx'
 import lrDaily from './pages/lr-daily.mdx'
 import lrTraps from './pages/lr-traps.mdx'
+import lrPatterns from './pages/lr-patterns.mdx'
 import lrBasics from './pages/lr-basics.mdx'
 import writingPlan from './pages/writing-plan.mdx'
 import writingT1 from './pages/writing-t1.mdx'
 import writingT2 from './pages/writing-t2.mdx'
 import writingT3 from './pages/writing-t3.mdx'
+import speakingStart from './pages/speaking-start.mdx'
 import speakingT1 from './pages/speaking-t1.mdx'
 import speakingT2 from './pages/speaking-t2.mdx'
 import speakingT3 from './pages/speaking-t3.mdx'
@@ -19,6 +21,8 @@ import grammarConj from './pages/grammar-conj.mdx'
 import grammarPast from './pages/grammar-past.mdx'
 import grammarMoods from './pages/grammar-moods.mdx'
 import grammarBuild from './pages/grammar-build.mdx'
+import grammarNouns from './pages/grammar-nouns.mdx'
+import grammarReport from './pages/grammar-report.mdx'
 import grammarErrors from './pages/grammar-errors.mdx'
 import vocab from './pages/vocab.mdx'
 import answers from './pages/answers.mdx'
@@ -37,6 +41,7 @@ export const sections: Section[] = [
       { id: 'plan', label: '14-day plan', Page: lrPlan },
       { id: 'daily', label: 'Daily session', Page: lrDaily },
       { id: 'traps', label: 'Trap sheet', Page: lrTraps },
+      { id: 'patterns', label: 'Question patterns', Page: lrPatterns },
       { id: 'basics', label: 'Scoring', Page: lrBasics },
     ],
   },
@@ -54,6 +59,7 @@ export const sections: Section[] = [
     id: 'speaking',
     label: 'Speaking',
     subs: [
+      { id: 'start', label: 'Start here', Page: speakingStart },
       { id: 't1', label: 'T1 · Interview', Page: speakingT1 },
       { id: 't2', label: 'T2 · Ask questions', Page: speakingT2 },
       { id: 't3', label: 'T3 · Give your opinion', Page: speakingT3 },
@@ -69,6 +75,8 @@ export const sections: Section[] = [
       { id: 'past', label: 'Past & future', Page: grammarPast },
       { id: 'moods', label: 'Conditionnel · si · subjonctif', Page: grammarMoods },
       { id: 'build', label: 'Sentence builders', Page: grammarBuild },
+      { id: 'nouns', label: 'Pronouns & emphasis', Page: grammarNouns },
+      { id: 'report', label: 'Ask & report', Page: grammarReport },
       { id: 'errors', label: 'Top mistakes', Page: grammarErrors },
     ],
   },

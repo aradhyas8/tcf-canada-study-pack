@@ -102,9 +102,9 @@ export const checklists = {
       { date: 'Thu 3 Dec', cells: ['Passé composé vs imparfait, plus-que-parfait, *après avoir*, *depuis*. Forms: Conjugation steps 5–6', 'Conjugation + Past & future'] },
       { date: 'Fri 4 Dec', cells: ['Futur, conditionnel, the 3 *si* patterns, conditionnel passé. Forms: Conjugation steps 7 and 10', 'Conjugation + Past & future + Conditionnel'] },
       { date: 'Sat 5 Dec', cells: ['Subjonctif: triggers, the 7 irregulars, when **not** to use it. Forms: Conjugation step 8', 'Conjugation + Conditionnel · si · subjonctif'] },
-      { date: 'Sun 6 Dec', cells: ['Gérondif + relative pronouns (*dont, où, lequel*)', 'Sentence builders'] },
-      { date: 'Mon 7 Dec', cells: ['Mise en relief, *y / en*, connectors and what follows them, questions', 'Sentence builders'] },
-      { date: 'Tue 8 Dec', cells: ['Test yourself on the top mistakes. From now on, only review.', 'Top mistakes'] },
+      { date: 'Sun 6 Dec', cells: ['Join ideas: connectors, gérondif, *ce qui*, comparing', 'Sentence builders'] },
+      { date: 'Mon 7 Dec', cells: ['Relative pronouns, *lui / y / en*, mise en relief', 'Pronouns & emphasis'] },
+      { date: 'Tue 8 Dec', cells: ['Questions and reported speech. Then test yourself on the 14 top mistakes; from 9 Dec, 5 minutes of recall a day.', 'Ask & report + Top mistakes'] },
     ],
   },
 } satisfies Record<string, Checklist>
