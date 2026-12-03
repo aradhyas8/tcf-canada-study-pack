@@ -5,7 +5,8 @@ import plan from './pages/plan.mdx'
 import lrPlan from './pages/lr-plan.mdx'
 import lrDaily from './pages/lr-daily.mdx'
 import lrTraps from './pages/lr-traps.mdx'
-import lrPatterns from './pages/lr-patterns.mdx'
+import cePatterns from './pages/ce-patterns.mdx'
+import coPatterns from './pages/co-patterns.mdx'
 import lrBasics from './pages/lr-basics.mdx'
 import writingPlan from './pages/writing-plan.mdx'
 import writingT1 from './pages/writing-t1.mdx'
@@ -41,7 +42,8 @@ export const sections: Section[] = [
       { id: 'plan', label: '14-day plan', Page: lrPlan },
       { id: 'daily', label: 'Daily session', Page: lrDaily },
       { id: 'traps', label: 'Trap sheet', Page: lrTraps },
-      { id: 'patterns', label: 'Question patterns', Page: lrPatterns },
+      { id: 'reading', label: 'Reading patterns', Page: cePatterns },
+      { id: 'listening', label: 'Listening patterns', Page: coPatterns },
       { id: 'basics', label: 'Scoring', Page: lrBasics },
     ],
   },

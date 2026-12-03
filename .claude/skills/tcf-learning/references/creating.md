@@ -100,7 +100,7 @@ Pages are MDX in `app/src/content/pages/`. Sidebar order: `app/src/content/secti
 | Writing | `writing-plan` (types, calendar, checklists) `writing-t1` `writing-t2` `writing-t3` |
 | Speaking | `speaking-t1` `speaking-t2` `speaking-t3` `speaking-pron` |
 | Grammar | `grammar-map` (which structure in which task) `grammar-conj` `grammar-past` `grammar-moods` `grammar-build` `grammar-errors` |
-| Comprehension | `lr-plan` `lr-daily` (V/T/S/R labels) `lr-traps` (traps, question types, paraphrases) `lr-patterns` (7 question families, B2 rules, routine, practice) `lr-basics` (points, numbers, time budget) |
+| Comprehension | `lr-plan` `lr-daily` (V/T/S/R labels) `lr-traps` (traps, question types, paraphrases) `ce-patterns` `co-patterns` (reading / listening: question families, routine, B2 rules, practice ladder) `lr-basics` (points, numbers, time budget) |
 | Other | `vocab` `answers` (story bank, saved in the browser) |
 
 ## App conventions
