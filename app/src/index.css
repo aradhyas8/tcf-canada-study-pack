@@ -1,3 +1,4 @@
+/* Hallmark · design-system: Atelier+ (D2) · genre: modern-minimal · anchor hue: 258 blue, one hue per skill */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -50,73 +51,96 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    /* Neutrals carry a faint blue tint (hue 262) so the page is not flat grey. */
+    --background: oklch(0.993 0.002 262);
+    --foreground: oklch(0.21 0.012 265);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.21 0.012 265);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.21 0.012 265);
+    --primary: oklch(0.52 0.14 258);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.963 0.005 262);
+    --secondary-foreground: oklch(0.25 0.012 265);
+    --muted: oklch(0.963 0.005 262);
+    --muted-foreground: oklch(0.49 0.012 265);
+    --accent: oklch(0.95 0.012 262);
+    --accent-foreground: oklch(0.21 0.012 265);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --border: oklch(0.912 0.006 265);
+    --input: oklch(0.885 0.006 265);
+    --ring: oklch(0.52 0.14 258);
+    --chart-1: oklch(0.52 0.14 258);
+    --chart-2: oklch(0.52 0.13 310);
+    --chart-3: oklch(0.54 0.11 160);
+    --chart-4: oklch(0.6 0.16 38);
+    --chart-5: oklch(0.66 0.13 80);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: oklch(0.972 0.004 262);
+    --sidebar-foreground: oklch(0.21 0.012 265);
+    --sidebar-primary: oklch(0.52 0.14 258);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.935 0.01 262);
+    --sidebar-accent-foreground: oklch(0.21 0.012 265);
+    --sidebar-border: oklch(0.905 0.006 265);
+    --sidebar-ring: oklch(0.52 0.14 258);
+
+    /* One colour per skill: a mark colour, and a darker ink for text on paper. */
+    --skill-ce: oklch(0.52 0.14 258);  --skill-ce-ink: oklch(0.45 0.15 258);  /* reading: blue */
+    --skill-co: oklch(0.52 0.13 310);  --skill-co-ink: oklch(0.45 0.13 310);  /* listening: plum */
+    --skill-ee: oklch(0.54 0.11 160);  --skill-ee-ink: oklch(0.42 0.1 160);   /* writing: green */
+    --skill-eo: oklch(0.6 0.16 38);    --skill-eo-ink: oklch(0.5 0.16 38);    /* speaking: coral */
+    --skill-gr: oklch(0.68 0.13 80);   --skill-gr-ink: oklch(0.47 0.11 75);   /* grammar: ochre */
+    --real: oklch(0.42 0.1 160);
+    --highlight: oklch(0.93 0.1 98);
+    --tint-mix: 9%;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: oklch(0.17 0.01 265);
+    --foreground: oklch(0.95 0.005 265);
+    --card: oklch(0.205 0.012 265);
+    --card-foreground: oklch(0.95 0.005 265);
+    --popover: oklch(0.205 0.012 265);
+    --popover-foreground: oklch(0.95 0.005 265);
+    --primary: oklch(0.72 0.12 258);
+    --primary-foreground: oklch(0.18 0.02 262);
+    --secondary: oklch(0.25 0.012 265);
+    --secondary-foreground: oklch(0.95 0.005 265);
+    --muted: oklch(0.25 0.012 265);
+    --muted-foreground: oklch(0.72 0.01 265);
+    --accent: oklch(0.27 0.014 265);
+    --accent-foreground: oklch(0.95 0.005 265);
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --ring: oklch(0.72 0.12 258);
+    --sidebar: oklch(0.195 0.011 265);
+    --sidebar-foreground: oklch(0.95 0.005 265);
+    --sidebar-primary: oklch(0.72 0.12 258);
+    --sidebar-primary-foreground: oklch(0.18 0.02 262);
+    --sidebar-accent: oklch(0.26 0.014 265);
+    --sidebar-accent-foreground: oklch(0.95 0.005 265);
+    --sidebar-border: oklch(1 0 0 / 8%);
+    --sidebar-ring: oklch(0.72 0.12 258);
+
+    --skill-ce: oklch(0.72 0.12 258);  --skill-ce-ink: oklch(0.78 0.1 258);
+    --skill-co: oklch(0.72 0.11 310);  --skill-co-ink: oklch(0.78 0.09 310);
+    --skill-ee: oklch(0.74 0.1 160);   --skill-ee-ink: oklch(0.8 0.09 160);
+    --skill-eo: oklch(0.74 0.13 40);   --skill-eo-ink: oklch(0.8 0.11 40);
+    --skill-gr: oklch(0.8 0.12 85);    --skill-gr-ink: oklch(0.84 0.1 85);
+    --real: oklch(0.8 0.09 160);
+    --highlight: oklch(0.62 0.12 95 / 0.38);
+    --tint-mix: 16%;
 }
+
+/* The page and each chip or dot pick their skill with data-skill. */
+[data-skill=ce] { --skill: var(--skill-ce); --skill-ink: var(--skill-ce-ink); }
+[data-skill=co] { --skill: var(--skill-co); --skill-ink: var(--skill-co-ink); }
+[data-skill=ee] { --skill: var(--skill-ee); --skill-ink: var(--skill-ee-ink); }
+[data-skill=eo] { --skill: var(--skill-eo); --skill-ink: var(--skill-eo-ink); }
+[data-skill=gr] { --skill: var(--skill-gr); --skill-ink: var(--skill-gr-ink); }
+[data-skill] { --skill-tint: color-mix(in oklch, var(--skill) var(--tint-mix), var(--background)); }
 
 @layer base {
   * {
@@ -132,29 +156,67 @@
     @apply font-sans;
     }
 }
-/* Long-form study content rendered from the HTML pack. Tokens only. */
+/* Long-form study content. Tokens only. */
 @layer components {
-  .prose-tcf { @apply text-[0.9375rem] leading-relaxed; }
-  .prose-tcf > :first-child { @apply mt-0; }
+  .prose-tcf { @apply text-[0.96875rem] leading-[1.7]; }
+  .prose-tcf > :first-child, .tcf-section > :first-child { @apply mt-0; }
   .prose-tcf > :last-child { @apply mb-0; }
-  .prose-tcf h2 { @apply mt-8 mb-3 scroll-mt-20 text-lg font-semibold tracking-tight text-balance; }
-  .prose-tcf h3:not(:has(> [data-slot=accordion-trigger])) { @apply mt-7 mb-2 scroll-mt-20 text-base font-semibold tracking-tight text-balance; }
-  .prose-tcf h4 { @apply mt-5 mb-1.5 text-sm font-semibold; }
+  .prose-tcf h2 { @apply mt-12 mb-3 flex scroll-mt-20 items-baseline gap-2.5 text-[1.3rem] leading-snug font-semibold tracking-[-0.02em] text-balance; }
+  .prose-tcf h2::before { content: ""; @apply size-2 shrink-0 -translate-y-[0.2em] rounded-[2px] bg-(--skill); }
+  .prose-tcf h3:not(:has(> [data-slot=accordion-trigger])) { @apply mt-10 mb-2.5 scroll-mt-20 text-[1.0625rem] leading-snug font-semibold tracking-[-0.012em] text-balance; }
+  .prose-tcf h4 { @apply mt-6 mb-1.5 text-[0.9375rem] font-semibold; }
   .prose-tcf :is(h2, h3, h4):first-child { @apply mt-0; }
   .prose-tcf [data-slot=accordion] { @apply scroll-mt-20; }
-  .prose-tcf p { @apply my-3 max-w-[70ch]; }
-  .prose-tcf :is(ul, ol) { @apply my-3 max-w-[70ch] pl-5; }
+  .prose-tcf p { @apply my-3.5 max-w-[64ch]; }
+  .prose-tcf :is(ul, ol) { @apply my-3.5 max-w-[64ch] pl-5; }
   .prose-tcf ul { @apply list-disc; }
   .prose-tcf ol { @apply list-decimal; }
-  .prose-tcf li { @apply my-1.5 marker:text-muted-foreground; }
-  .prose-tcf b { @apply font-semibold text-foreground; }
-  .prose-tcf i { @apply italic; }
-  .prose-tcf dl.gx { @apply my-3 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr] sm:gap-y-2; }
+  .prose-tcf li { @apply my-1.5 marker:text-(--skill); }
+  .prose-tcf :is(i, em) { @apply text-(--skill-ink); }
+  .prose-tcf a { @apply underline decoration-(--skill)/50 underline-offset-[3px] hover:decoration-(--skill); }
+  /* Key words get a highlighter stroke; titles of panels and table heads stay plain. */
+  .prose-tcf :is(b, strong) { @apply font-semibold text-foreground; background: linear-gradient(transparent 58%, var(--highlight) 58%); padding-inline: 1px; box-decoration-break: clone; }
+  .prose-tcf :is(h2, h3, h4, th, label) :is(b, strong), .tcf-panel > p:first-child > :is(b, strong):first-child { background: none; padding: 0; }
+  .prose-tcf dl.gx { @apply my-4 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr] sm:gap-y-2; }
   .prose-tcf dl.gx dt { @apply mt-2 font-semibold sm:mt-0; }
   .prose-tcf dl.gx dd { @apply m-0 min-w-0; }
-  .prose-tcf [data-slot=table-container] th { @apply bg-muted/50 text-xs font-medium text-muted-foreground; }
+
+  /* A page is a run of sections separated by space and a hairline, not a stack of cards. */
+  .tcf-section + .tcf-section { @apply mt-12 border-t pt-10; }
+  .tcf-panel { @apply my-4 rounded-xl border bg-card p-4 sm:px-5; }
+  .tcf-panel > p:first-child { @apply mt-0; }
+  .tcf-panel > :last-child { @apply mb-0; }
+  .tcf-panel:has(> p:first-child [data-tag=real]) { @apply border-(--skill-ee)/45; }
+  .tcf-note { @apply my-5 rounded-xl bg-(--skill-tint) px-5 py-4; }
+  .tcf-note > :first-child { @apply mt-0; }
+  .tcf-note > :last-child { @apply mb-0; }
+  .tcf-grid { @apply my-5 grid items-start gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))] [&>*]:my-0; }
+  .tcf-muted { @apply text-sm leading-relaxed text-muted-foreground; }
+  .tcf-chip { @apply inline-flex items-center gap-1.5 rounded-full bg-(--skill-tint) px-2.5 py-0.5 align-[0.1em] text-xs font-semibold whitespace-nowrap text-(--skill-ink); }
+  .tcf-chip::before { content: ""; @apply size-1.5 rounded-full bg-(--skill); }
+  .tcf-tag { @apply ml-1 inline-flex items-center rounded-full px-2 py-0.5 align-[0.1em] text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground ring-1 ring-border ring-inset; }
+  .tcf-tag[data-tag=real] { @apply bg-(--skill-ee)/12 text-(--real) ring-0; }
+  .tcf-tag[data-tag=invented] { @apply border border-dashed border-input ring-0; }
+  .tcf-bar { @apply mr-2 inline-block h-1.5 w-16 overflow-hidden rounded-full bg-muted align-middle; }
+  .tcf-bar > span { @apply block h-full rounded-full bg-(--skill); }
+  .tcf-topic { @apply my-2.5 scroll-mt-20 rounded-xl border bg-card transition-colors has-[[data-state=open]]:border-(--skill)/40; }
+  .tcf-tpl { @apply my-4 overflow-hidden rounded-xl border bg-muted/40 text-[0.9375rem] leading-relaxed; }
+  .tcf-table { @apply my-4 overflow-hidden rounded-xl border; }
+  .tcf-table th { @apply h-auto bg-muted py-2.5 text-[0.75rem] font-semibold text-foreground/70; }
+  .tcf-table td { @apply py-2.5; }
+
+  /* App chrome */
+  .tcf-nav[data-active=true] { @apply bg-(--skill-tint)! font-semibold text-(--skill-ink)!; }
+  .tcf-subnav { @apply border-(--skill)/35; }
+  .tcf-subnav [data-active=true] { @apply bg-transparent! font-semibold text-(--skill-ink)!; }
+  .tcf-toc { @apply block border-l-2 border-border py-1 pl-3 leading-snug text-muted-foreground transition-colors hover:text-foreground; }
+  .tcf-toc[data-sub] { @apply pl-6; }
+  .tcf-toc[aria-current] { @apply border-(--skill) font-medium text-foreground; }
+  .tcf-pager { @apply grid gap-1 rounded-xl border px-4 py-3 transition-colors hover:border-(--skill)/50 hover:bg-(--skill-tint); }
 }
 
 @layer base {
   html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--border) transparent; }
+  ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
 }

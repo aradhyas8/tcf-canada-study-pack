@@ -1,6 +1,10 @@
-// The tickable schedules. Edit rows here; the Plan pages and the Today view both read them.
+// The tickable schedules. Edit rows here; the Study plan page and the Today view both read them.
 // Cells accept **bold** and *italic*. A row with fewer cells than columns spans the rest.
 import { Fragment } from 'react'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
+import { useChecks } from './checks'
 
 type Row = { date: string; note?: string; cells: string[] }
 export type Checklist = { title: string; head: string[]; rows: Row[] }
@@ -14,7 +18,7 @@ export const checklists = {
         date: 'Mon 30 Nov – Sun 6 Dec',
         cells: [
           '2 Dec: full mock per section (baseline). 3–7 Dec: 30 **B1** CO + 30 B1 CE a day, Deduplicated, every miss reviewed. Details: Listening & Reading.',
-          '1 Dec: baseline (full 60-minute combination). 2 Dec: correct it and start the error log. 3–6 Dec: one task type a day, as in the drill calendar (Writing → Plan & checklist).',
+          '1 Dec: baseline (full 60-minute combination). 2 Dec: correct it and start the error log. 3–6 Dec: one task type a day, as in the drill calendar (Writing → Types & checklist).',
           'Fill in **My answers** (T1 answers + 6 stories), then rehearse them aloud from keywords, never word for word. 2 T3 topics a day: 4 minutes each, recorded, then listen back.',
         ],
       },
@@ -133,3 +137,43 @@ export const datedRows: DatedRow[] = Object.entries(checklists).flatMap(([id, l]
     return range ? [{ ...r, key: `${id}-${i + 1}`, group: l.title, head: l.head, from: range[0], to: range[1] }] : []
   }),
 )
+
+export function CheckTable({ id }: { id: keyof typeof checklists }) {
+  const { ticks, toggle } = useChecks()
+  const list: Checklist = checklists[id]
+  return (
+    <div className="tcf-table">
+      <Table className="min-w-[560px]">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-10"><span className="sr-only">Done</span></TableHead>
+            {list.head.map((h) => <TableHead key={h}>{h}</TableHead>)}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {list.rows.map((r, i) => {
+            const key = `${id}-${i + 1}`
+            const done = !!ticks[key]
+            const span = list.head.length - r.cells.length
+            return (
+              <TableRow key={key} data-state={done ? 'selected' : undefined}>
+                <TableCell className="align-top">
+                  <Checkbox checked={done} onCheckedChange={(v) => toggle(key, v === true)} aria-label={`Done: ${r.date}`} />
+                </TableCell>
+                <TableCell className={cn('min-w-28 align-top font-medium whitespace-normal', done && 'text-muted-foreground')}>
+                  {r.date}
+                  {r.note && <div className="font-semibold">{r.note}</div>}
+                </TableCell>
+                {r.cells.map((c, j) => (
+                  <TableCell key={j} colSpan={j === r.cells.length - 1 ? span : undefined} className={cn('align-top whitespace-normal', done && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
+                    <Inline text={c} />
+                  </TableCell>
+                ))}
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}

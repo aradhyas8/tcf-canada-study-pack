@@ -1,52 +1,44 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
-import {
-  BookOpenTextIcon, CalendarDaysIcon, CalendarCheckIcon, CompassIcon, FileTextIcon, HashIcon,
-  HeadphonesIcon, LanguagesIcon, ListTreeIcon, MicIcon, MoonIcon, NotebookPenIcon, PenLineIcon, SearchIcon, SunIcon, TargetIcon,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon, HashIcon, ListTreeIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Kbd } from '@/components/ui/kbd'
-import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import {
-  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
-  SidebarInset, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
+  SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton,
   SidebarMenuSubItem, SidebarProvider, SidebarTrigger, useSidebar,
 } from '@/components/ui/sidebar'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { datedRows, Inline } from './content/checklists'
 import { mdxComponents } from './content/components'
 import { buildHits } from './content/search'
-import { sections } from './content/sections'
-import { useChecks } from './checks'
+import { sections, type Skill } from './content/sections'
 
-const ICONS: Record<string, ComponentType> = {
-  today: CalendarCheckIcon, overview: CompassIcon, plan: CalendarDaysIcon, lr: HeadphonesIcon,
-  writing: PenLineIcon, speaking: MicIcon, grammar: BookOpenTextIcon, vocab: LanguagesIcon, answers: NotebookPenIcon, method: TargetIcon,
-}
+// The study plan, Today view and countdown run only on your computer (`npm run dev`).
+// In the website build DEV is false, so this import and everything behind it are left out.
+const Local = import.meta.env.DEV ? lazy(() => import('./content/local')) : null
+const LOCAL = Local ? ([{ id: 'today', label: 'Today' }, { id: 'plan', label: 'Study plan' }] as const) : []
+type LocalId = 'today' | 'plan'
+const isLocal = (id: string): id is LocalId => LOCAL.some((l) => l.id === id)
+const HOME = Local ? 'today' : 'overview'
 
 type Route = { section: string; sub?: string; anchor?: string }
 const readHash = (): Route => {
-  const [section = 'today', sub, anchor] = decodeURIComponent(location.hash.slice(1)).split('/')
+  const [section = HOME, sub, anchor] = decodeURIComponent(location.hash.slice(1)).split('/')
+  if (isLocal(section)) return { section }
   const s = sections.find((x) => x.id === section)
-  if (!s) return { section: 'today' }
+  if (!s) return { section: HOME }
   return { section, sub: s.subs.length ? (s.subs.find((x) => x.id === sub)?.id ?? s.subs[0].id) : undefined, anchor }
 }
+const href = (r: Route) => '#' + [r.section, r.sub ?? (r.anchor ? '-' : ''), r.anchor ?? ''].filter(Boolean).join('/')
 const go = (r: Route) => {
-  location.hash = [r.section, r.sub ?? (r.anchor ? '-' : ''), r.anchor ?? ''].filter(Boolean).join('/')
+  location.hash = href(r)
 }
 
-const EXAM = new Date(2026, 11, 15)
-const startOfToday = () => {
-  const n = new Date()
-  return new Date(n.getFullYear(), n.getMonth(), n.getDate())
-}
-const daysLeft = () => Math.round((EXAM.getTime() - startOfToday().getTime()) / 864e5)
-const countdown = (d: number) => (d > 1 ? `${d} days to exam` : d === 1 ? '1 day to exam' : d === 0 ? 'Exam today' : 'Exam done')
+// every page in reading order, for previous / next
+const pages: (Route & { label: string })[] = sections.flatMap((s) =>
+  s.subs.length ? s.subs.map((p) => ({ section: s.id, sub: p.id, label: p.label })) : [{ section: s.id, label: s.label }],
+)
 
 function useRoute() {
   const [route, setRoute] = useState(readHash)
@@ -101,11 +93,6 @@ function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => voi
       <CommandInput placeholder="Search sections, tasks, grammar topics…" />
       <CommandList className="max-h-[min(420px,60vh)]">
         <CommandEmpty>Nothing matches. Try a French keyword, e.g. “subjonctif”.</CommandEmpty>
-        <CommandGroup heading="Today">
-          <CommandItem value="today what to do today" onSelect={() => pick({ section: 'today' })}>
-            <CalendarCheckIcon /> Today’s tasks
-          </CommandItem>
-        </CommandGroup>
         {sections.map((s) => (
           <CommandGroup key={s.id} heading={s.label}>
             {hits.filter((h) => h.section === s.id).map((h, i) => {
@@ -127,176 +114,184 @@ function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => voi
   )
 }
 
+const Dot = ({ skill }: { skill?: Skill }) =>
+  skill ? <span data-skill={skill} className="size-2 shrink-0 rounded-full bg-(--skill)" /> : <span className="size-2 shrink-0" />
+
 function AppSidebar({ route, onSearch }: { route: Route; onSearch: () => void }) {
-  const { ticks } = useChecks()
   const { setOpenMobile } = useSidebar()
-  const done = datedRows.filter((r) => ticks[r.key]).length
   const nav = (r: Route) => {
     setOpenMobile(false)
     go(r)
   }
-  const d = daysLeft()
+  const groups = [...new Set(sections.map((s) => s.group))]
   return (
-    <Sidebar variant="inset">
+    <Sidebar>
       <SidebarHeader className="gap-3">
         <div className="flex items-center gap-2.5 px-2 pt-1">
-          <div className="flex size-8 items-center justify-center rounded-md bg-primary text-[0.6875rem] font-bold tracking-wide text-primary-foreground">B2</div>
+          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-[0.6875rem] font-bold tracking-wide text-primary-foreground">B2</div>
           <div className="grid leading-tight">
             <span className="text-sm font-semibold">TCF Canada</span>
-            <span className="text-xs text-muted-foreground tabular-nums">Tue 15 Dec · {countdown(d)}</span>
+            <span className="text-xs text-muted-foreground">Study pack</span>
           </div>
         </div>
         <Button variant="outline" className="h-9 justify-start gap-2 bg-background px-2.5 font-normal text-muted-foreground shadow-none" onClick={onSearch}>
           <SearchIcon />
           Search
-          <Kbd className="ml-auto">{/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</Kbd>
+          <Kbd className="ml-auto text-foreground/70">{/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</Kbd>
         </Button>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton isActive={route.section === 'today'} onClick={() => nav({ section: 'today' })}>
-                <CalendarCheckIcon /> Today
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup>
-          <SidebarGroupLabel>Study pack</SidebarGroupLabel>
-          <SidebarGroupContent>
+        {groups.map((g) => (
+          <SidebarGroup key={g}>
+            <SidebarGroupLabel>{g}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {sections.filter((s) => s.group === g).map((s) => {
+                  const open = route.section === s.id
+                  return (
+                    <SidebarMenuItem key={s.id} data-skill={s.skill}>
+                      <SidebarMenuButton isActive={open} className="tcf-nav" onClick={() => nav({ section: s.id })}>
+                        <Dot skill={s.skill} /> {s.label}
+                      </SidebarMenuButton>
+                      {s.subs.length > 0 && !open && <SidebarMenuBadge className="font-normal text-muted-foreground">{s.subs.length}</SidebarMenuBadge>}
+                      {s.subs.length > 0 && open && (
+                        <SidebarMenuSub className="tcf-subnav">
+                          {s.subs.map((sub) => (
+                            <SidebarMenuSubItem key={sub.id}>
+                              <SidebarMenuSubButton asChild isActive={route.sub === sub.id}>
+                                <button type="button" className="w-full" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ))}
+                        </SidebarMenuSub>
+                      )}
+                    </SidebarMenuItem>
+                  )
+                })}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+        {Local && (
+          <SidebarGroup className="mx-2 mt-auto mb-2 w-auto rounded-lg border border-dashed">
+            <SidebarGroupLabel>Only on your computer</SidebarGroupLabel>
             <SidebarMenu>
-              {sections.map((s) => {
-                const Icon = ICONS[s.id] ?? FileTextIcon
-                return (
-                  <SidebarMenuItem key={s.id}>
-                    <SidebarMenuButton isActive={route.section === s.id && !s.subs.length} onClick={() => nav({ section: s.id })}>
-                      <Icon /> {s.label}
-                    </SidebarMenuButton>
-                    {s.subs.length > 0 && (
-                      <SidebarMenuSub>
-                        {s.subs.map((sub) => (
-                          <SidebarMenuSubItem key={sub.id}>
-                            <SidebarMenuSubButton asChild isActive={route.section === s.id && route.sub === sub.id}>
-                              <button type="button" className="w-full" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        ))}
-                      </SidebarMenuSub>
-                    )}
-                  </SidebarMenuItem>
-                )
-              })}
+              {LOCAL.map((l) => (
+                <SidebarMenuItem key={l.id}>
+                  <SidebarMenuButton isActive={route.section === l.id} className="tcf-nav" onClick={() => nav({ section: l.id })}>
+                    <Dot /> {l.label}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+          </SidebarGroup>
+        )}
       </SidebarContent>
-      <SidebarFooter>
-        <div className="grid gap-2 rounded-lg border bg-background p-3">
-          <div className="flex items-baseline justify-between text-xs">
-            <span className="font-medium">Checklist</span>
-            <span className="text-muted-foreground tabular-nums">{done} / {datedRows.length}</span>
-          </div>
-          <Progress value={(done / datedRows.length) * 100} aria-label="Checklist progress" />
-        </div>
-      </SidebarFooter>
     </Sidebar>
   )
 }
 
-function Today() {
-  const { ticks, toggle } = useChecks()
-  const today = startOfToday()
-  const fmt = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
-  let rows = datedRows.filter((r) => r.from <= today && today <= r.to)
-  let label = 'On the plan today'
-  if (!rows.length) {
-    const next = datedRows.filter((r) => r.from > today).sort((a, b) => +a.from - +b.from)[0]
-    rows = next ? datedRows.filter((r) => +r.from === +next.from) : []
-    label = next ? `Nothing scheduled today. Next up: ${fmt(next.from)}` : 'The plan is finished.'
-  }
-  const left = rows.filter((r) => !ticks[r.key]).length
+// Headings of the open page, with the one you are reading marked
+function OnThisPage({ pageKey }: { pageKey: string }) {
+  const [items, setItems] = useState<{ id: string; text: string; sub: boolean }[]>([])
+  const [active, setActive] = useState('')
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('[data-page] :is(h2, h3)[id]')].filter((el) => !el.closest('[data-slot=accordion]'))
+    const text = (el: HTMLElement) => [...el.childNodes].filter((n) => !(n instanceof HTMLElement && n.matches('.tcf-chip, .tcf-tag'))).map((n) => n.textContent).join('').trim()
+    setItems(els.map((el) => ({ id: el.id, text: text(el), sub: el.tagName === 'H3' })))
+    const on = () => setActive(els.findLast((el) => el.getBoundingClientRect().top < 140)?.id ?? els[0]?.id ?? '')
+    on()
+    addEventListener('scroll', on, { passive: true })
+    return () => removeEventListener('scroll', on)
+  }, [pageKey])
+  if (items.length < 3) return null
+  const [section, sub] = pageKey.split('/')
   return (
-    <>
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{fmt(today)}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {label}
-          {rows.length > 0 && ` · ${left ? `${left} of ${rows.length} left` : 'all done'}`}
-        </p>
-      </header>
-      <div className="grid gap-4">
-        {rows.map((r) => (
-          <Card key={r.key} className={ticks[r.key] ? 'opacity-60' : undefined}>
-            <CardHeader className="flex flex-row items-start gap-3">
-              <Checkbox id={r.key} className="mt-0.5" checked={!!ticks[r.key]} onCheckedChange={(v) => toggle(r.key, v === true)} />
-              <label htmlFor={r.key} className="grid flex-1 cursor-pointer gap-1">
-                <CardTitle className="text-base leading-snug">{r.group}</CardTitle>
-                <span className="text-sm text-muted-foreground">{r.date}</span>
-              </label>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
-              {r.cells.map((c, i) => (
-                <div key={i} className="min-w-0 text-[0.9375rem] leading-relaxed">
-                  {r.cells.length === r.head.length - 1 && <div className="mb-1 text-xs font-medium text-muted-foreground">{r.head[i + 1]}</div>}
-                  <Inline text={c} />
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </>
+    <nav aria-label="On this page" className="sticky top-20 hidden max-h-[calc(100svh-6rem)] self-start overflow-y-auto pb-6 text-[0.8125rem] xl:block">
+      <p className="mb-2 font-medium text-muted-foreground">On this page</p>
+      {items.map((it) => (
+        <a
+          key={it.id}
+          href={href({ section, sub: sub || undefined, anchor: it.id })}
+          aria-current={active === it.id ? 'location' : undefined}
+          className="tcf-toc"
+          data-sub={it.sub || undefined}
+        >
+          {it.text}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
+function PrevNext({ route }: { route: Route }) {
+  const i = pages.findIndex((p) => p.section === route.section && p.sub === route.sub)
+  if (i < 0) return null
+  const link = (p: (typeof pages)[number] | undefined, dir: 'prev' | 'next') =>
+    p ? (
+      <a href={href(p)} className={`tcf-pager ${dir === 'next' ? 'text-right' : ''}`}>
+        <span className="flex items-center gap-1.5 text-xs text-muted-foreground" style={{ justifyContent: dir === 'next' ? 'flex-end' : undefined }}>
+          {dir === 'prev' && <ArrowLeftIcon className="size-3.5" />}
+          {dir === 'prev' ? 'Previous' : 'Next'}
+          {dir === 'next' && <ArrowRightIcon className="size-3.5" />}
+        </span>
+        <span className="font-medium">{p.label}</span>
+      </a>
+    ) : <span />
+  return (
+    <nav aria-label="Previous and next page" className="mt-16 grid grid-cols-2 gap-3 border-t pt-6">
+      {link(pages[i - 1], 'prev')}
+      {link(pages[i + 1], 'next')}
+    </nav>
   )
 }
 
 export default function App() {
   const route = useRoute()
   const [searchOpen, setSearchOpen] = useState(false)
+  const local = LOCAL.find((l) => l.id === route.section)
   const section = sections.find((s) => s.id === route.section)
   const sub = section?.subs.find((s) => s.id === route.sub)
   const Page = sub?.Page ?? section?.Page
+  const skill = sub?.skill ?? section?.skill ?? 'ce'
+  const title = local?.label ?? sub?.label ?? section?.label
+  const pageKey = `${route.section}/${route.sub ?? ''}`
 
   return (
     <SidebarProvider>
       <AppSidebar route={route} onSearch={() => setSearchOpen(true)} />
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur md:rounded-t-xl">
+      <SidebarInset className="min-w-0" data-skill={skill}>
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
-            <span className={sub ? 'truncate text-muted-foreground' : 'truncate font-medium'}>{section?.label ?? 'Today'}</span>
-            {sub && <><span className="text-muted-foreground">/</span><span className="truncate font-medium">{sub.label}</span></>}
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+            {section && <Dot skill={section.skill} />}
+            <span className={sub ? 'truncate text-muted-foreground' : 'truncate font-medium'}>{local?.label ?? section?.label}</span>
+            {sub && <><span className="text-muted-foreground/60">/</span><span className="truncate font-medium">{sub.label}</span></>}
           </nav>
           <div className="ml-auto flex items-center gap-1">
-            <Badge variant="outline" className="hidden tabular-nums sm:inline-flex">{countdown(daysLeft())}</Badge>
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSearchOpen(true)} aria-label="Search">
               <SearchIcon />
             </Button>
             <ThemeToggle />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl px-4 pt-6 pb-24 sm:px-6">
-          {section && (
-            <div className="mb-5 grid gap-4">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{section.label}</h1>
-              {section.subs.length > 0 && (
-                <Tabs value={sub?.id} onValueChange={(v) => go({ section: section.id, sub: v })}>
-                  <TabsList variant="line" className="h-auto max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
-                    {section.subs.map((s) => <TabsTrigger key={s.id} value={s.id} className="h-7 flex-none">{s.label}</TabsTrigger>)}
-                  </TabsList>
-                </Tabs>
-              )}
-            </div>
-          )}
-          {Page ? (
-            <div key={`${section?.id}/${sub?.id}`} className="prose-tcf">
-              <Page components={mdxComponents} />
-            </div>
-          ) : (
-            <Today />
-          )}
-        </main>
+        <div className="mx-auto grid w-full max-w-[66rem] gap-14 px-4 pt-10 pb-24 sm:px-8 xl:grid-cols-[minmax(0,1fr)_12.5rem]">
+          <main className="min-w-0" data-page key={pageKey}>
+            <h1 className="mb-8 text-[2rem] leading-tight font-bold tracking-[-0.035em] text-balance sm:text-[2.4rem]">{title}</h1>
+            {local && Local ? (
+              <Suspense fallback={<p className="text-muted-foreground">Loading your plan…</p>}>
+                <Local view={local.id} />
+              </Suspense>
+            ) : Page ? (
+              <div className="prose-tcf">
+                <Page components={mdxComponents} />
+              </div>
+            ) : null}
+            <PrevNext route={route} />
+          </main>
+          <OnThisPage pageKey={pageKey} />
+        </div>
       </SidebarInset>
       <Search open={searchOpen} setOpen={setSearchOpen} />
     </SidebarProvider>

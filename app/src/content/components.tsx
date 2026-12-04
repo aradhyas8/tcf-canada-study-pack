@@ -1,17 +1,12 @@
-// Building blocks the MDX pages use. Every one is a shadcn component underneath.
+// Building blocks the MDX pages use. Looks live in index.css (the `tcf-*` classes).
 import { Children, isValidElement, useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react'
-import { CheckIcon, CopyIcon, InfoIcon } from 'lucide-react'
+import { CheckIcon, CopyIcon } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
-import { useChecks } from '../checks'
-import { checklists, Inline, type Checklist } from './checklists'
+import type { Skill } from './sections'
 
 export const textOf = (n: ReactNode): string =>
   typeof n === 'string' || typeof n === 'number'
@@ -26,33 +21,32 @@ export const slug = (s: string) =>
 
 const heading = (Tag: 'h2' | 'h3' | 'h4') => ({ children }: { children?: ReactNode }) => <Tag id={slug(textOf(children))}>{children}</Tag>
 
-export const Section = ({ children }: { children: ReactNode }) => (
-  <Card className="mb-4">
-    <CardContent className="prose-tcf">{children}</CardContent>
-  </Card>
-)
-export const Panel = ({ children }: { children: ReactNode }) => <div className="prose-tcf rounded-lg border bg-muted/30 p-4">{children}</div>
-export const Note = ({ children }: { children: ReactNode }) => (
-  <Alert className="my-3">
-    <InfoIcon />
-    <AlertDescription className="prose-tcf text-foreground">{children}</AlertDescription>
-  </Alert>
-)
-export const Grid = ({ children }: { children: ReactNode }) => (
-  <div className="my-3 grid items-start gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))] [&>*]:my-0">{children}</div>
-)
+export const Section = ({ children }: { children: ReactNode }) => <section className="tcf-section">{children}</section>
+export const Panel = ({ children }: { children: ReactNode }) => <div className="tcf-panel">{children}</div>
+export const Note = ({ children }: { children: ReactNode }) => <div className="tcf-note">{children}</div>
+export const Grid = ({ children }: { children: ReactNode }) => <div className="tcf-grid">{children}</div>
 export const Wide = ({ children }: { children: ReactNode }) => <div className="[&_table]:min-w-[560px]">{children}</div>
-export const Chip = ({ children }: { children: ReactNode }) => <Badge variant="secondary">{children}</Badge>
-export const Tag = ({ children }: { children: ReactNode }) => <Badge variant="outline" className="text-muted-foreground">{children}</Badge>
-export const Muted = ({ children }: { children: ReactNode }) => <p className="text-muted-foreground">{children}</p>
-export const Bar = ({ w }: { w: number }) => <span aria-hidden className="mr-2 inline-block h-1.5 rounded-full bg-primary align-middle" style={{ width: w }} />
+export const Muted = ({ children }: { children: ReactNode }) => <p className="tcf-muted">{children}</p>
+
+// A chip names a skill or task: its colour comes from the skill it names, else from the page
+const chipSkill = (t: string): Skill | undefined =>
+  /^(CE|Reading)\b/.test(t) ? 'ce' : /^(CO|Listening)\b/.test(t) ? 'co' : /^(EE|Writing)\b/.test(t) ? 'ee' : /^(EO|Speaking)\b/.test(t) ? 'eo' : undefined
+export const Chip = ({ children }: { children: ReactNode }) => (
+  <span className="tcf-chip" data-skill={chipSkill(textOf(children))}>{children}</span>
+)
+// A tag marks where an example comes from: real, invented, or a plain label
+export const Tag = ({ children }: { children: ReactNode }) => <span className="tcf-tag" data-tag={slug(textOf(children))}>{children}</span>
+// w is a share in percent
+export const Bar = ({ w }: { w: number }) => (
+  <span aria-hidden className="tcf-bar"><span style={{ width: `${w}%` }} /></span>
+)
 
 export function Topic({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <Accordion type="single" collapsible defaultValue={open ? 'x' : undefined} className="my-2 scroll-mt-20 rounded-lg border px-4" id={slug(title)} data-topic={title}>
+    <Accordion type="single" collapsible defaultValue={open ? 'x' : undefined} className="tcf-topic" id={slug(title)} data-topic={title}>
       <AccordionItem value="x">
-        <AccordionTrigger className="py-3 text-[0.9375rem] font-semibold hover:no-underline">{title}</AccordionTrigger>
-        <AccordionContent className="prose-tcf pb-4 text-[0.9375rem]">{children}</AccordionContent>
+        <AccordionTrigger className="px-4 py-3.5 text-[0.9375rem] font-semibold hover:no-underline">{title}</AccordionTrigger>
+        <AccordionContent className="prose-tcf px-4 pb-4 text-[0.9375rem]">{children}</AccordionContent>
       </AccordionItem>
     </Accordion>
   )
@@ -66,12 +60,15 @@ function Tpl({ text }: { text: string }) {
       .then(() => setState('ok'), () => setState('fail'))
       .finally(() => setTimeout(() => setState('idle'), 1500))
   return (
-    <div className="relative my-3 rounded-lg border bg-muted/50">
-      <Button variant="outline" size="sm" onClick={copy} className="absolute top-2 right-2 h-7 gap-1.5 bg-background px-2 text-xs" aria-label="Copy template text">
-        {state === 'ok' ? <CheckIcon /> : <CopyIcon />}
-        {state === 'ok' ? 'Copied' : state === 'fail' ? 'Copy failed' : 'Copy'}
-      </Button>
-      <div className="p-4 pr-24 font-mono text-[0.8125rem] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</div>
+    <div className="tcf-tpl">
+      <div className="flex items-center justify-between gap-2 border-b px-4 py-1.5">
+        <span className="text-xs font-medium text-muted-foreground">Template</span>
+        <Button variant="ghost" size="sm" onClick={copy} className="h-7 gap-1.5 px-2 text-xs" aria-label="Copy template text">
+          {state === 'ok' ? <CheckIcon /> : <CopyIcon />}
+          {state === 'ok' ? 'Copied' : state === 'fail' ? 'Copy failed' : 'Copy'}
+        </Button>
+      </div>
+      <div className="p-4 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</div>
     </div>
   )
 }
@@ -82,53 +79,13 @@ function Pre({ children }: { children?: ReactNode }) {
   if (isValidElement<{ className?: string; children?: ReactNode }>(code)) {
     const text = textOf(code.props.children).replace(/\n$/, '')
     if (code.props.className?.includes('language-tpl')) return <Tpl text={text} />
-    return <pre className="my-3 overflow-x-auto rounded-lg border bg-muted/50 p-4 font-mono text-[0.8125rem]">{text}</pre>
+    return <pre className="my-4 overflow-x-auto rounded-xl border bg-muted/50 p-4 font-mono text-[0.8125rem]">{text}</pre>
   }
   return <pre>{children}</pre>
 }
 
 const right = (style?: CSSProperties) => style?.textAlign === 'right'
 const cellCls = (style?: CSSProperties) => cn('align-top whitespace-normal', right(style) && 'text-right tabular-nums whitespace-nowrap')
-
-export function CheckTable({ id }: { id: keyof typeof checklists }) {
-  const { ticks, toggle } = useChecks()
-  const list: Checklist = checklists[id]
-  return (
-    <div className="my-3 overflow-hidden rounded-lg border">
-      <Table className="min-w-[560px]">
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-10"><span className="sr-only">Done</span></TableHead>
-            {list.head.map((h) => <TableHead key={h}>{h}</TableHead>)}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {list.rows.map((r, i) => {
-            const key = `${id}-${i + 1}`
-            const done = !!ticks[key]
-            const span = list.head.length - r.cells.length
-            return (
-              <TableRow key={key} data-state={done ? 'selected' : undefined}>
-                <TableCell className="align-top">
-                  <Checkbox checked={done} onCheckedChange={(v) => toggle(key, v === true)} aria-label={`Done: ${r.date}`} />
-                </TableCell>
-                <TableCell className={cn('min-w-28 align-top font-medium whitespace-normal', done && 'text-muted-foreground')}>
-                  {r.date}
-                  {r.note && <div className="font-semibold">{r.note}</div>}
-                </TableCell>
-                {r.cells.map((c, j) => (
-                  <TableCell key={j} colSpan={j === r.cells.length - 1 ? span : undefined} className={cn('align-top whitespace-normal', done && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
-                    <Inline text={c} />
-                  </TableCell>
-                ))}
-              </TableRow>
-            )
-          })}
-        </TableBody>
-      </Table>
-    </div>
-  )
-}
 
 // A personal answer the learner writes once and keeps (saved in this browser)
 export function Answer({ id, label, hint }: { id: string; label: string; hint?: string }) {
@@ -142,7 +99,7 @@ export function Answer({ id, label, hint }: { id: string; label: string; hint?: 
   })
   const words = value.trim() ? value.trim().split(/\s+/).length : 0
   return (
-    <div className="my-4 grid gap-1.5">
+    <div className="my-5 grid gap-1.5">
       <label htmlFor={key} className="text-[0.9375rem] font-semibold">{label}</label>
       {hint && <p className="!my-0 text-sm text-muted-foreground">{hint}</p>}
       <Textarea
@@ -164,13 +121,13 @@ export function Answer({ id, label, hint }: { id: string; label: string; hint?: 
 }
 
 export const mdxComponents = {
-  Section, Panel, Note, Grid, Wide, Chip, Tag, Muted, Bar, Topic, CheckTable, Answer,
+  Section, Panel, Note, Grid, Wide, Chip, Tag, Muted, Bar, Topic, Answer,
   h2: heading('h2'),
   h3: heading('h3'),
   h4: heading('h4'),
   pre: Pre,
   table: ({ children }: ComponentProps<'table'>) => (
-    <div className="my-3 overflow-hidden rounded-lg border">
+    <div className="tcf-table">
       <Table>{children}</Table>
     </div>
   ),
