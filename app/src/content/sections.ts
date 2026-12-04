@@ -9,6 +9,7 @@ import cePatterns from './pages/ce-patterns.mdx'
 import coPatterns from './pages/co-patterns.mdx'
 import lrBasics from './pages/lr-basics.mdx'
 import writingPlan from './pages/writing-plan.mdx'
+import writingMemory from './pages/writing-memory.mdx'
 import writingT1 from './pages/writing-t1.mdx'
 import writingT2 from './pages/writing-t2.mdx'
 import writingT3 from './pages/writing-t3.mdx'
@@ -52,6 +53,7 @@ export const sections: Section[] = [
     label: 'Writing',
     subs: [
       { id: 'plan', label: 'Plan & checklist', Page: writingPlan },
+      { id: 'memory', label: 'Memory sheet', Page: writingMemory },
       { id: 't1', label: 'T1 · Message', Page: writingT1 },
       { id: 't2', label: 'T2 · Article & letter', Page: writingT2 },
       { id: 't3', label: 'T3 · Stance', Page: writingT3 },
