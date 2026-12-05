@@ -1,28 +1,180 @@
-/* Hallmark · design-system: Atelier+ (D2) · genre: modern-minimal · anchor hue: 258 blue, one hue per skill */
+/* Design system: a well-kept notebook page. White paper, warm off-white callouts, near-black ink,
+   one pencil-orange accent for traps, corrections and markers. Thin rules, small radii, no heavy shadows.
+   Type: Newsreader (headings), Instrument Sans (body and UI), Geist Mono (small uppercase labels),
+   Caveat (one-line margin notes only). Google Fonts are linked in index.html; Geist Mono comes from main.tsx. */
+/*
+  The design system, in three layers. Nothing outside this file writes a raw value.
+  1. Primitives (:root, first block): every raw colour, once. Nothing but layer 2 reads them.
+  2. Semantic tokens (:root and .dark): what a colour is for (--background, --note, --pencil...).
+     Derived colours are color-mix() on tokens. Exposed to Tailwind in @theme inline: bg-note, text-french...
+  3. Scales (@theme): type (text-caption...text-title-lg, with line-height and tracking), layout sizes
+     (max-w-content, max-w-measure, min-w-table, grid-cols-page...), motion. Spacing is Tailwind's 4px step.
+  Components use named utilities or the tcf-* classes below: no arbitrary values, no var() shortcuts, no inline styles.
+
+  Contrast (WCAG, computed): light ink on paper 17.2:1, on callout 15.8:1; muted 5.8 / 5.3; orange text #AD481B
+  5.7 / 5.2 (4.7 on the hover surface); white on the orange fill 5.7. Dark ink on paper 14.5:1, on callout 13.0;
+  muted 6.8 / 6.1; orange text #E0844F 6.3 / 5.7; dark paper on the orange fill 6.3.
+  The bright pencil #C4581F is never text: it is for markers, rules and borders only (4.4:1 on white, 4.0 on dark paper).
+*/
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
+/* 1. Primitives. The only raw colours in the codebase. */
+:root {
+    --paper-0: #FFFFFF;      /* the page */
+    --paper-100: #F6F5F2;    /* callouts: templates, model answers, quoted French */
+    --paper-200: #EDEBE7;    /* hover surface */
+    --paper-300: #E7E5E0;    /* hairlines, active row */
+    --stone-500: #8F8A83;    /* field borders: 3.4:1 on paper */
+    --stone-600: #69655E;    /* muted text */
+    --stone-700: #57534D;    /* sidebar text */
+    --ink-700: #3B3936;      /* French text */
+    --ink-900: #1C1B1A;      /* ink */
+    --night-900: #1A1917;    /* dark paper */
+    --night-800: #201F1C;    /* dark sidebar */
+    --night-700: #24231F;    /* dark callouts */
+    --night-600: #2E2D29;    /* dark hover surface */
+    --night-500: #33312D;    /* dark hairlines */
+    --night-400: #35332F;    /* dark active row */
+    --night-300: #6F6A62;    /* dark field borders */
+    --chalk-500: #A6A197;    /* dark muted text */
+    --chalk-400: #B3AEA4;    /* dark sidebar text */
+    --chalk-200: #DAD5CC;    /* dark French text */
+    --chalk-100: #ECE9E3;    /* dark ink */
+    --chalk-50: #F5F3EF;     /* dark headings */
+    --pencil-500: #C4581F;   /* pencil orange: markers, rules, borders. Never text. */
+    --pencil-700: #AD481B;   /* orange text and filled chips on paper: 5.2:1 or more on every light surface */
+    --pencil-300: #E0844F;   /* orange text and fills on dark paper: 5:1 or more on every dark surface */
+    --red-600: oklch(0.577 0.245 27.325);
+    --red-400: oklch(0.704 0.191 22.216);
+}
+
+/* 2. Semantic tokens. Primitives only. */
+:root {
+    --background: var(--paper-0);
+    --foreground: var(--ink-900);
+    --heading: var(--ink-900);
+    --french: var(--ink-700);
+    --card: var(--paper-100);
+    --card-foreground: var(--ink-900);
+    --popover: var(--paper-0);
+    --popover-foreground: var(--ink-900);
+    --primary: var(--ink-900);
+    --primary-foreground: var(--paper-0);
+    --secondary: var(--paper-100);
+    --secondary-foreground: var(--ink-900);
+    --muted: var(--paper-100);
+    --muted-foreground: var(--stone-600);
+    --accent: var(--paper-200); /* shadcn's hover surface, not the orange accent: that is --pencil / --brand */
+    --accent-foreground: var(--ink-900);
+    --destructive: var(--red-600);
+    --border: var(--paper-300);
+    --input: var(--stone-500);
+    --ring: var(--ink-900);
+    --radius: 0.375rem;
+    /* Pencil orange. --pencil marks (h2 square, trap rule, highlighter); --pencil-text is the AA shade for words. */
+    --pencil: var(--pencil-500);
+    --pencil-text: var(--pencil-700);
+    /* Orange fills that carry text (logo, Trap chip): the AA shade, white words */
+    --brand: var(--pencil-700);
+    --brand-foreground: var(--paper-0);
+    /* The Key idea note: a callout with an ink rule */
+    --note: var(--paper-100);
+    --note-foreground: var(--ink-900);
+    /* Key-word highlighter: a soft pencil bar under the lower part of the word */
+    --highlight: color-mix(in srgb, var(--pencil-500) 20%, transparent);
+    --overlay: color-mix(in srgb, var(--ink-900) 30%, transparent);
+    --shadow-tint: color-mix(in srgb, var(--ink-900) 10%, transparent);
+    --sidebar: var(--paper-100);
+    --sidebar-foreground: var(--stone-700);
+    --sidebar-primary: var(--pencil-700);
+    --sidebar-primary-foreground: var(--paper-0);
+    --sidebar-accent: var(--paper-200);
+    --sidebar-accent-foreground: var(--ink-900);
+    --sidebar-active: var(--paper-300);
+    --sidebar-active-foreground: var(--ink-900);
+    --sidebar-border: var(--paper-300);
+    --sidebar-ring: var(--ink-900);
+    /* Frosted glass (top bar, sidebar, search): translucent surfaces over a backdrop blur. */
+    --glass: color-mix(in srgb, var(--background) 88%, transparent);
+    --popover-glass: color-mix(in srgb, var(--popover) 92%, transparent);
+    --sidebar-glass: color-mix(in srgb, var(--sidebar) 94%, transparent);
+}
+
+.dark {
+    --background: var(--night-900);
+    --foreground: var(--chalk-100);
+    --heading: var(--chalk-50);
+    --french: var(--chalk-200);
+    --card: var(--night-700);
+    --card-foreground: var(--chalk-100);
+    --popover: var(--night-700);
+    --popover-foreground: var(--chalk-100);
+    --primary: var(--chalk-100);
+    --primary-foreground: var(--night-900);
+    --secondary: var(--night-700);
+    --secondary-foreground: var(--chalk-100);
+    --muted: var(--night-700);
+    --muted-foreground: var(--chalk-500);
+    --accent: var(--night-600);
+    --accent-foreground: var(--chalk-100);
+    --destructive: var(--red-400);
+    --border: var(--night-500);
+    --input: var(--night-300);
+    --ring: var(--pencil-300);
+    --pencil-text: var(--pencil-300);
+    --brand: var(--pencil-300);
+    --brand-foreground: var(--night-900);
+    --note: var(--night-700);
+    --note-foreground: var(--chalk-100);
+    --highlight: color-mix(in srgb, var(--pencil-500) 32%, transparent);
+    --overlay: color-mix(in srgb, black 50%, transparent);
+    --shadow-tint: color-mix(in srgb, black 45%, transparent);
+    --sidebar: var(--night-800);
+    --sidebar-foreground: var(--chalk-400);
+    --sidebar-primary: var(--pencil-300);
+    --sidebar-primary-foreground: var(--night-900);
+    --sidebar-accent: var(--night-600);
+    --sidebar-accent-foreground: var(--chalk-100);
+    --sidebar-active: var(--night-400);
+    --sidebar-active-foreground: var(--chalk-50);
+    --sidebar-border: var(--night-500);
+    --sidebar-ring: var(--pencil-300);
+}
+
+/* Glass turns solid for people who ask the system for less transparency */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--background); --popover-glass: var(--popover); --sidebar-glass: var(--sidebar); }
+}
+
+/* Semantic tokens as Tailwind utilities (resolved where used, so .tcf-note can re-point them) */
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Geist Variable', sans-serif;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
     --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-active-foreground: var(--sidebar-active-foreground);
+    --color-sidebar-active: var(--sidebar-active);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-accent: var(--sidebar-accent);
     --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
+    --color-sidebar-glass: var(--sidebar-glass);
+    --color-popover-glass: var(--popover-glass);
+    --color-glass: var(--glass);
+    --color-note-foreground: var(--note-foreground);
+    --color-note: var(--note);
+    --color-pencil: var(--pencil);
+    --color-pencil-text: var(--pencil-text);
+    --color-brand-foreground: var(--brand-foreground);
+    --color-brand: var(--brand);
+    --color-french: var(--french);
+    --color-heading: var(--heading);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -48,106 +200,86 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+    /* shadow-highlight: the key-word bar. shadow-marker: the 2px bar beside the open sub-page. */
+    --shadow-highlight: inset 0 -0.38em 0 var(--highlight);
+    --shadow-marker: inset 2px 0 0 var(--sidebar-primary);
+    /* No heavy shadows: small controls are flat, floating layers (menus, dialogs) get one soft lift. */
+    --shadow-2xs: none;
+    --shadow-xs: none;
+    --shadow-sm: none;
+    --shadow-md: 0 6px 20px -8px var(--shadow-tint);
+    --shadow-lg: 0 10px 28px -10px var(--shadow-tint);
+    --shadow-xl: 0 12px 32px -10px var(--shadow-tint);
+    --shadow-2xl: 0 16px 40px -12px var(--shadow-tint);
 }
 
-:root {
-    /* Neutrals carry a faint blue tint (hue 262) so the page is not flat grey. */
-    --background: oklch(0.993 0.002 262);
-    --foreground: oklch(0.21 0.012 265);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.21 0.012 265);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.21 0.012 265);
-    --primary: oklch(0.52 0.14 258);
-    --primary-foreground: oklch(0.99 0 0);
-    --secondary: oklch(0.963 0.005 262);
-    --secondary-foreground: oklch(0.25 0.012 265);
-    --muted: oklch(0.963 0.005 262);
-    --muted-foreground: oklch(0.49 0.012 265);
-    --accent: oklch(0.95 0.012 262);
-    --accent-foreground: oklch(0.21 0.012 265);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.912 0.006 265);
-    --input: oklch(0.885 0.006 265);
-    --ring: oklch(0.52 0.14 258);
-    --chart-1: oklch(0.52 0.14 258);
-    --chart-2: oklch(0.52 0.13 310);
-    --chart-3: oklch(0.54 0.11 160);
-    --chart-4: oklch(0.6 0.16 38);
-    --chart-5: oklch(0.66 0.13 80);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.972 0.004 262);
-    --sidebar-foreground: oklch(0.21 0.012 265);
-    --sidebar-primary: oklch(0.52 0.14 258);
-    --sidebar-primary-foreground: oklch(0.99 0 0);
-    --sidebar-accent: oklch(0.935 0.01 262);
-    --sidebar-accent-foreground: oklch(0.21 0.012 265);
-    --sidebar-border: oklch(0.905 0.006 265);
-    --sidebar-ring: oklch(0.52 0.14 258);
+/* 3. Scales.
+   Type: one ratio (about 1.25, major third) up from a 17px reading size. Headings are Newsreader (serif, upright),
+   everything else Instrument Sans. Line-heights tighten as size grows. */
+@theme {
+    --spacing: 0.25rem;
+    --font-heading: 'Newsreader', Georgia, serif;
+    --font-hand: 'Caveat', 'Segoe Print', cursive; /* margin notes only */
 
-    /* One colour per skill: a mark colour, and a darker ink for text on paper. */
-    --skill-ce: oklch(0.52 0.14 258);  --skill-ce-ink: oklch(0.45 0.15 258);  /* reading: blue */
-    --skill-co: oklch(0.52 0.13 310);  --skill-co-ink: oklch(0.45 0.13 310);  /* listening: plum */
-    --skill-ee: oklch(0.54 0.11 160);  --skill-ee-ink: oklch(0.42 0.1 160);   /* writing: green */
-    --skill-eo: oklch(0.6 0.16 38);    --skill-eo-ink: oklch(0.5 0.16 38);    /* speaking: coral */
-    --skill-gr: oklch(0.68 0.13 80);   --skill-gr-ink: oklch(0.47 0.11 75);   /* grammar: ochre */
-    --real: oklch(0.42 0.1 160);
-    --highlight: oklch(0.93 0.1 98);
-    --tint-mix: 9%;
+    --text-caption: 0.8125rem;            /* 13px: On this page, code blocks, table heads */
+    --text-caption--line-height: 1.45;
+    --text-compact: 0.9375rem;            /* 15px: tables, templates, fields, h4 */
+    --text-compact--line-height: 1.6;
+    --text-body: 1.0625rem;               /* 17px: study text */
+    --text-body--line-height: 1.7;
+    --text-h3: 1.125rem;                  /* 18px, sans: a unit heading sits clearly below the serif section heading */
+    --text-h3--line-height: 1.4;
+    --text-h3--letter-spacing: var(--tracking-h3);
+    --text-lead: 1.3125rem;               /* 21px: the standfirst under the page title */
+    --text-lead--line-height: 1.4;
+    --text-h2: 1.625rem;                  /* 26px */
+    --text-h2--line-height: 1.2;
+    --text-h2--letter-spacing: var(--tracking-h2);
+    --text-title: 2.5rem;                 /* 40px */
+    --text-title--line-height: 1.08;
+    --text-title--letter-spacing: var(--tracking-title);
+    --text-title-lg: 3.25rem;             /* 52px */
+    --text-title-lg--line-height: 1.04;
+    --text-title-lg--letter-spacing: var(--tracking-title);
+    --text-label: 0.6875rem;              /* 11px mono, uppercase: section labels, block heads */
+    --text-label--line-height: 1.4;
+    --text-label--letter-spacing: 0.08em;
+    --text-hand: 1.375rem;                /* 22px Caveat: reads like the 17px body */
+    --text-hand--line-height: 1.25;
+    --tracking-title: -0.02em;
+    --tracking-h2: -0.01em;
+    --tracking-h3: -0.005em;
+
+    /* The reading column holds everything on a page (text, panels, tables), so all blocks share one left and right edge.
+       40rem of 17px Instrument Sans is about 70 characters a line. */
+    --container-measure: 40rem;
+    --container-content: 61rem;           /* reading column + 4rem gap + On this page + side padding */
+    --width-toc: 12.5rem;                 /* On this page */
+    --width-card: 17.5rem;                /* smallest card in a Grid */
+    --width-cell: 14rem;                  /* smallest cell on a Today card */
+    --min-width-table: 35rem;             /* a Wide table scrolls below this */
+    --max-height-search: min(26.25rem, 60vh);
+    --max-height-toc: calc(100svh - 6rem);
+    --grid-template-columns-page: minmax(0, var(--container-measure)) var(--width-toc);
+    --grid-template-columns-cards: repeat(auto-fill, minmax(min(100%, var(--width-card)), 1fr));
+    --grid-template-columns-cells: repeat(auto-fit, minmax(var(--width-cell), 1fr));
+    --grid-template-columns-terms: 8rem 1fr;                 /* term and definition in a dl.gx */
+
+    --chip-baseline: 0.1em;               /* chips sit on the text baseline */
+    --marker-offset: -0.2em;              /* h2 square on the cap height */
+
+    --blur-glass: 16px;                   /* backdrop-blur-glass */
+
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --transition-duration-fast: 150ms;
 }
-
-.dark {
-    --background: oklch(0.17 0.01 265);
-    --foreground: oklch(0.95 0.005 265);
-    --card: oklch(0.205 0.012 265);
-    --card-foreground: oklch(0.95 0.005 265);
-    --popover: oklch(0.205 0.012 265);
-    --popover-foreground: oklch(0.95 0.005 265);
-    --primary: oklch(0.72 0.12 258);
-    --primary-foreground: oklch(0.18 0.02 262);
-    --secondary: oklch(0.25 0.012 265);
-    --secondary-foreground: oklch(0.95 0.005 265);
-    --muted: oklch(0.25 0.012 265);
-    --muted-foreground: oklch(0.72 0.01 265);
-    --accent: oklch(0.27 0.014 265);
-    --accent-foreground: oklch(0.95 0.005 265);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.72 0.12 258);
-    --sidebar: oklch(0.195 0.011 265);
-    --sidebar-foreground: oklch(0.95 0.005 265);
-    --sidebar-primary: oklch(0.72 0.12 258);
-    --sidebar-primary-foreground: oklch(0.18 0.02 262);
-    --sidebar-accent: oklch(0.26 0.014 265);
-    --sidebar-accent-foreground: oklch(0.95 0.005 265);
-    --sidebar-border: oklch(1 0 0 / 8%);
-    --sidebar-ring: oklch(0.72 0.12 258);
-
-    --skill-ce: oklch(0.72 0.12 258);  --skill-ce-ink: oklch(0.78 0.1 258);
-    --skill-co: oklch(0.72 0.11 310);  --skill-co-ink: oklch(0.78 0.09 310);
-    --skill-ee: oklch(0.74 0.1 160);   --skill-ee-ink: oklch(0.8 0.09 160);
-    --skill-eo: oklch(0.74 0.13 40);   --skill-eo-ink: oklch(0.8 0.11 40);
-    --skill-gr: oklch(0.8 0.12 85);    --skill-gr-ink: oklch(0.84 0.1 85);
-    --real: oklch(0.8 0.09 160);
-    --highlight: oklch(0.62 0.12 95 / 0.38);
-    --tint-mix: 16%;
-}
-
-/* The page and each chip or dot pick their skill with data-skill. */
-[data-skill=ce] { --skill: var(--skill-ce); --skill-ink: var(--skill-ce-ink); }
-[data-skill=co] { --skill: var(--skill-co); --skill-ink: var(--skill-co-ink); }
-[data-skill=ee] { --skill: var(--skill-ee); --skill-ink: var(--skill-ee-ink); }
-[data-skill=eo] { --skill: var(--skill-eo); --skill-ink: var(--skill-eo-ink); }
-[data-skill=gr] { --skill: var(--skill-gr); --skill-ink: var(--skill-gr-ink); }
-[data-skill] { --skill-tint: color-mix(in oklch, var(--skill) var(--tint-mix), var(--background)); }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
     }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -158,65 +290,179 @@
 }
 /* Long-form study content. Tokens only. */
 @layer components {
-  .prose-tcf { @apply text-[0.96875rem] leading-[1.7]; }
+  /* Rhythm. Text flows on 16px gaps (my-4), blocks (panels, notes, tables, templates) on 24px (my-6).
+     A heading has about three times more space above it than below, so it belongs to what follows. */
+  .prose-tcf { @apply text-body text-pretty; font-kerning: normal; }
   .prose-tcf > :first-child, .tcf-section > :first-child { @apply mt-0; }
-  .prose-tcf > :last-child { @apply mb-0; }
-  .prose-tcf h2 { @apply mt-12 mb-3 flex scroll-mt-20 items-baseline gap-2.5 text-[1.3rem] leading-snug font-semibold tracking-[-0.02em] text-balance; }
-  .prose-tcf h2::before { content: ""; @apply size-2 shrink-0 -translate-y-[0.2em] rounded-[2px] bg-(--skill); }
-  .prose-tcf h3:not(:has(> [data-slot=accordion-trigger])) { @apply mt-10 mb-2.5 scroll-mt-20 text-[1.0625rem] leading-snug font-semibold tracking-[-0.012em] text-balance; }
-  .prose-tcf h4 { @apply mt-6 mb-1.5 text-[0.9375rem] font-semibold; }
+  .prose-tcf > :last-child, .tcf-section > :last-child { @apply mb-0; }
+  .prose-tcf :is(h2, h3, h4) { @apply text-heading; }
+  .prose-tcf h2 { @apply mt-14 mb-4 flex scroll-mt-20 items-baseline gap-3 font-heading text-h2 font-medium text-balance; }
+  .prose-tcf h2::before { content: ""; translate: 0 var(--marker-offset); @apply size-2 shrink-0 rounded-xs bg-pencil; }
+  .prose-tcf h3:not(:has(> [data-slot=accordion-trigger])) { @apply mt-10 mb-3 scroll-mt-20 text-h3 font-semibold text-balance; }
+  .prose-tcf h4 { @apply mt-8 mb-2 text-compact font-semibold; }
   .prose-tcf :is(h2, h3, h4):first-child { @apply mt-0; }
+  /* The page's first heading is its standfirst: it restates the title at length, so it reads as a subtitle, not a section. */
+  .prose-tcf > :is(.tcf-section:first-child > h2:first-child, h2:first-child) { @apply mb-8 font-normal text-lead text-muted-foreground; }
+  .prose-tcf > :is(.tcf-section:first-child > h2:first-child, h2:first-child)::before { @apply hidden; }
   .prose-tcf [data-slot=accordion] { @apply scroll-mt-20; }
-  .prose-tcf p { @apply my-3.5 max-w-[64ch]; }
-  .prose-tcf :is(ul, ol) { @apply my-3.5 max-w-[64ch] pl-5; }
+  .prose-tcf p { @apply my-4; }
+  .prose-tcf :is(ul, ol) { @apply my-4 pl-6; }
   .prose-tcf ul { @apply list-disc; }
   .prose-tcf ol { @apply list-decimal; }
-  .prose-tcf li { @apply my-1.5 marker:text-(--skill); }
-  .prose-tcf :is(i, em) { @apply text-(--skill-ink); }
-  .prose-tcf a { @apply underline decoration-(--skill)/50 underline-offset-[3px] hover:decoration-(--skill); }
-  /* Key words get a highlighter stroke; titles of panels and table heads stay plain. */
-  .prose-tcf :is(b, strong) { @apply font-semibold text-foreground; background: linear-gradient(transparent 58%, var(--highlight) 58%); padding-inline: 1px; box-decoration-break: clone; }
-  .prose-tcf :is(h2, h3, h4, th, label) :is(b, strong), .tcf-panel > p:first-child > :is(b, strong):first-child { background: none; padding: 0; }
-  .prose-tcf dl.gx { @apply my-4 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[8rem_1fr] sm:gap-y-2; }
+  .prose-tcf li { @apply my-2 pl-1 marker:text-muted-foreground; }
+  .prose-tcf :is(li > ul, li > ol) { @apply my-2; }
+  .prose-tcf :is(i, em) { @apply text-french; }
+  .prose-tcf a { @apply underline decoration-foreground/40 underline-offset-3 hover:decoration-foreground; }
+  /* Key words get a highlighter bar; titles of panels and notes, and table heads, stay plain. */
+  .prose-tcf :is(b, strong) { @apply px-px font-semibold text-foreground shadow-highlight box-decoration-clone; }
+  .prose-tcf :is(h2, h3, h4, th, label) :is(b, strong), :is(.tcf-panel, .tcf-note) > p:first-child > :is(b, strong):first-child { @apply p-0 shadow-none; }
+  .prose-tcf dl.gx { @apply my-4 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-terms sm:gap-y-2; }
   .prose-tcf dl.gx dt { @apply mt-2 font-semibold sm:mt-0; }
   .prose-tcf dl.gx dd { @apply m-0 min-w-0; }
 
   /* A page is a run of sections separated by space and a hairline, not a stack of cards. */
-  .tcf-section + .tcf-section { @apply mt-12 border-t pt-10; }
-  .tcf-panel { @apply my-4 rounded-xl border bg-card p-4 sm:px-5; }
-  .tcf-panel > p:first-child { @apply mt-0; }
-  .tcf-panel > :last-child { @apply mb-0; }
-  .tcf-panel:has(> p:first-child [data-tag=real]) { @apply border-(--skill-ee)/45; }
-  .tcf-note { @apply my-5 rounded-xl bg-(--skill-tint) px-5 py-4; }
-  .tcf-note > :first-child { @apply mt-0; }
-  .tcf-note > :last-child { @apply mb-0; }
-  .tcf-grid { @apply my-5 grid items-start gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))] [&>*]:my-0; }
-  .tcf-muted { @apply text-sm leading-relaxed text-muted-foreground; }
-  .tcf-chip { @apply inline-flex items-center gap-1.5 rounded-full bg-(--skill-tint) px-2.5 py-0.5 align-[0.1em] text-xs font-semibold whitespace-nowrap text-(--skill-ink); }
-  .tcf-chip::before { content: ""; @apply size-1.5 rounded-full bg-(--skill); }
-  .tcf-tag { @apply ml-1 inline-flex items-center rounded-full px-2 py-0.5 align-[0.1em] text-[0.6875rem] font-medium whitespace-nowrap text-muted-foreground ring-1 ring-border ring-inset; }
-  .tcf-tag[data-tag=real] { @apply bg-(--skill-ee)/12 text-(--real) ring-0; }
-  .tcf-tag[data-tag=invented] { @apply border border-dashed border-input ring-0; }
-  .tcf-bar { @apply mr-2 inline-block h-1.5 w-16 overflow-hidden rounded-full bg-muted align-middle; }
-  .tcf-bar > span { @apply block h-full rounded-full bg-(--skill); }
-  .tcf-topic { @apply my-2.5 scroll-mt-20 rounded-xl border bg-card transition-colors has-[[data-state=open]]:border-(--skill)/40; }
-  .tcf-tpl { @apply my-4 overflow-hidden rounded-xl border bg-muted/40 text-[0.9375rem] leading-relaxed; }
-  .tcf-table { @apply my-4 overflow-hidden rounded-xl border; }
-  .tcf-table th { @apply h-auto bg-muted py-2.5 text-[0.75rem] font-semibold text-foreground/70; }
-  .tcf-table td { @apply py-2.5; }
+  .tcf-section + .tcf-section { @apply mt-16 border-t pt-12; }
+
+  /* Stages: a study page runs understand > method > model > practise > check. The stage heading is the page's h2,
+     and the hairline moves from between sections to between stages. Inside a stage, sections are units 48px apart. */
+  .tcf-stage + .tcf-stage { @apply mt-16 border-t pt-12; }
+  .tcf-stage > h2 { @apply mt-0 mb-8; }
+  .tcf-stage > .tcf-section + .tcf-section, .tcf-stage > * + .tcf-section, .tcf-stage > .tcf-section + * { @apply mt-12 border-t-0 pt-0; }
+  .tcf-stage > :last-child { @apply mb-0; }
+  /* The Practise stage already says "do this", so its units drop the outline box. Task panels keep theirs. */
+  .tcf-stage .tcf-unit[data-kind=practice] { @apply my-12 border-0 p-0; }
+
+  /* Hierarchy, heaviest first: page title (serif 52) > section heading (serif 26, pencil marker, hairline above)
+     > key takeaway (serif 21, a statement) > unit heading (sans 18) > body (sans 17).
+     Blocks say what they are for by surface: grey callout = read or copy (French passages, templates, model answers),
+     white card = explanation (panels), dashed outline = do (practice), grey with an ink rule = remember (key-idea note),
+     pencil rule = watch out (traps). */
+
+  /* A unit is a sub-heading and everything up to the next one. Units are 48px apart, their parts 16-24px apart. */
+  .tcf-unit { @apply mt-12; }
+  .tcf-section > .tcf-unit:first-child { @apply mt-0; }
+  .tcf-unit > :first-child { @apply mt-0; }
+  .tcf-unit > :last-child { @apply mb-0; }
+  /* Practice reads as one box you work through: outlined, not filled, so it never looks like more reading. */
+  .tcf-unit[data-kind=practice], .tcf-panel[data-kind=practice] { @apply border-dashed border-foreground/30 bg-transparent; }
+  .tcf-unit[data-kind=practice] { @apply my-12 rounded-lg border px-5 py-6 sm:px-6; }
+  .tcf-section > .tcf-unit[data-kind=practice]:first-child { @apply mt-0; }
+  .tcf-section > .tcf-unit[data-kind=practice]:last-child { @apply mb-0; }
+  .tcf-unit[data-kind=practice] > h3 { @apply mb-4; }
+  /* Inside practice, a task's bold lead-in sits tight on its passage; the next task starts after a clear gap. */
+  .tcf-unit[data-kind=practice] blockquote + p { @apply mt-8; }
+
+  /* An h4 and its block (e.g. "Worked example" and its text) */
+  .tcf-pair { @apply my-8; }
+  .tcf-pair > h4 { @apply mt-0 mb-2; }
+  .tcf-pair > * + * { @apply mt-0; }
+
+  /* Quoted passages (the French text of an example or a task) are read-surfaces like a panel. */
+  .prose-tcf blockquote { @apply my-4 rounded-lg border bg-card px-5 py-4 text-french; }
+  .prose-tcf blockquote > :first-child { @apply mt-0; }
+  .prose-tcf blockquote > :last-child { @apply mb-0; }
+  .prose-tcf p:has(+ blockquote) { @apply mb-2; }
+  /* A task's bold lead-in is its title, not a key word: no highlighter. */
+  .prose-tcf p:has(+ blockquote) > :is(b, strong):first-child { @apply p-0 shadow-none; }
+
+  /* Related blocks in a row join into one stack (two examples side by side, a set of templates) instead of floating apart.
+     Panels in a Grid stay separate cards. */
+  :not(.tcf-grid) > :is(.tcf-panel:has(+ .tcf-panel), .tcf-tpl:has(+ .tcf-tpl)) { @apply mb-0 rounded-b-none; }
+  :not(.tcf-grid) > :is(.tcf-panel + .tcf-panel, .tcf-tpl + .tcf-tpl) { @apply -mt-px rounded-t-none; }
+
+  /* Key takeaway: a whole bold sentence on its own line becomes a serif statement, no highlighter. */
+  .prose-tcf .tcf-takeaway { @apply my-6 font-heading text-lead font-medium text-balance text-heading; }
+  .prose-tcf .tcf-takeaway :is(b, strong) { @apply p-0 font-medium shadow-none; }
+  /* One block system. Every boxed block (panel, note, template, table, code) shares the radius, the 24px outer gap
+     and the 20px inner inset, so their edges and their text line up down the page. */
+  .tcf-panel, .tcf-note, .tcf-tpl, .tcf-table, .tcf-pre { @apply my-6 rounded-lg; }
+  .tcf-panel, .tcf-tpl, .tcf-table, .tcf-pre { @apply border bg-card; }
+  /* Panels and tables are white cards on the page; templates, model answers, code and quoted French stay grey callouts. */
+  .tcf-panel, .tcf-table { @apply bg-background; }
+  .tcf-panel, .tcf-note { @apply px-5 py-4; }
+  .tcf-panel > :first-child, .tcf-note > :first-child { @apply mt-0; }
+  .tcf-panel > :last-child, .tcf-note > :last-child { @apply mb-0; }
+  /* A block's opening bold line is its title: set tight to what it introduces. */
+  :is(.tcf-panel, .tcf-note) > p:first-child:has(> :is(b, strong):first-child) { @apply mb-2; }
+  .tcf-panel:has(> p:first-child [data-tag=real]) { @apply border-muted-foreground/50; }
+  /* The key-idea note: a grey callout with an ink rule down its left edge. Blocks inside it drop their own fill. */
+  .tcf-note {
+    @apply rounded-l-none border-l-2 border-l-primary bg-note text-note-foreground;
+    --muted: transparent;
+    --card: transparent;
+  }
+  .tcf-note .tcf-table { @apply rounded-none border-0 bg-transparent; }
+  /* Traps and common errors: a pencil-orange rule and an orange title. Panels in a unit about "tricks" are traps;
+     .tcf-trap marks any other block by hand. */
+  :is(.tcf-trap, .tcf-panel[data-kind=trap], .tcf-unit:has(> h3[id*=tricks]) .tcf-panel) { @apply rounded-l-none border-l-2 border-l-pencil; }
+  :is(.tcf-trap, .tcf-panel[data-kind=trap], .tcf-unit:has(> h3[id*=tricks]) .tcf-panel) > p:first-child > :is(b, strong):first-child { @apply text-pencil-text; }
+  /* Margin note: one handwritten line in pencil, for a short tip. Never for study text that must be read. */
+  .tcf-margin-note { @apply my-3 font-hand text-hand font-semibold text-pencil-text; }
+  .tcf-grid { @apply my-6 grid grid-cols-cards items-start gap-4 *:my-0; }
+  .tcf-wide table { @apply min-w-table; }
+  .tcf-muted { @apply text-compact text-muted-foreground; }
+  /* Section label: small mono capitals, e.g. TÂCHE 2 · EXPRESSION ÉCRITE, or TEMPLATE on a template block */
+  .tcf-label { @apply font-mono text-label font-medium uppercase text-muted-foreground; }
+  /* Chip: a filled tag naming a skill or task. Tag: an outlined tag marking a source. */
+  .tcf-chip, .tcf-tag { vertical-align: var(--chip-baseline); @apply inline-flex h-6 items-center rounded-sm text-xs whitespace-nowrap; }
+  .tcf-chip { @apply bg-secondary px-2 font-medium text-secondary-foreground ring-1 ring-border ring-inset; }
+  .tcf-tag { @apply ml-1 px-2 font-medium text-muted-foreground ring-1 ring-border ring-inset; }
+  .tcf-tag[data-tag=real] { @apply text-foreground ring-foreground/60; }
+  .tcf-tag[data-tag=invented] { @apply border border-dashed border-muted-foreground/60 ring-0; }
+  :is(.tcf-chip, .tcf-tag)[data-tag=trap] { @apply bg-brand text-brand-foreground ring-0; }
+  .tcf-bar { @apply mr-2 inline-block h-2 w-16 overflow-hidden rounded-full bg-muted align-middle; }
+  .tcf-bar > span { @apply block h-full rounded-full bg-primary; }
+  /* Topics are a flat list of disclosures, so the tables and templates inside them are not cards in cards. */
+  .tcf-topic { @apply scroll-mt-20 border-b; }
+  .tcf-topic:not(.tcf-topic + .tcf-topic) { @apply mt-6 border-t; }
+  .tcf-topic + :not(.tcf-topic) { @apply mt-6; }
+  .tcf-tpl { @apply overflow-hidden text-compact; }
+  .tcf-tpl-head { @apply flex h-10 items-center justify-between gap-2 border-b pr-2 pl-5; }
+  .tcf-tpl-body { @apply px-5 py-4 whitespace-pre-wrap wrap-anywhere; }
+  .tcf-pre { @apply overflow-x-auto px-5 py-4 font-mono text-caption; }
+  /* Tables: cell padding and type sit on the cells in components.tsx (shadcn's own utilities would beat a rule here).
+     Cells line up with the 20px inset of the other blocks. */
+  .tcf-table { @apply overflow-hidden tabular-nums; }
+  .tcf-table td > :is(p, ul, ol) { @apply my-1; }
 
   /* App chrome */
-  .tcf-nav[data-active=true] { @apply bg-(--skill-tint)! font-semibold text-(--skill-ink)!; }
-  .tcf-subnav { @apply border-(--skill)/35; }
-  .tcf-subnav [data-active=true] { @apply bg-transparent! font-semibold text-(--skill-ink)!; }
-  .tcf-toc { @apply block border-l-2 border-border py-1 pl-3 leading-snug text-muted-foreground transition-colors hover:text-foreground; }
+  .tcf-nav[data-active=true] { @apply bg-sidebar-active! font-semibold text-sidebar-active-foreground!; }
+  .tcf-subnav { @apply border-sidebar-border; }
+  .tcf-subnav [data-active=true] { @apply rounded-l-none bg-transparent! font-semibold text-sidebar-primary! shadow-marker; }
+  .tcf-toc { @apply block border-l-2 border-border py-1 pl-3 leading-snug text-muted-foreground transition-colors duration-fast ease-out hover:text-foreground; }
   .tcf-toc[data-sub] { @apply pl-6; }
-  .tcf-toc[aria-current] { @apply border-(--skill) font-medium text-foreground; }
-  .tcf-pager { @apply grid gap-1 rounded-xl border px-4 py-3 transition-colors hover:border-(--skill)/50 hover:bg-(--skill-tint); }
+  .tcf-toc[aria-current] { @apply border-pencil font-medium text-foreground; }
+  .tcf-title { @apply mb-4 font-heading text-title font-medium text-balance text-heading sm:text-title-lg; }
+  .tcf-pager { @apply grid gap-1 rounded-lg border px-5 py-4 transition-colors duration-fast ease-out hover:bg-accent; }
+  /* The one filled button on a page: ink, like every primary button */
+  .tcf-pager[data-dir=next] { @apply border-transparent bg-primary text-primary-foreground hover:underline; }
 }
 
 @layer base {
   html, body { overflow-x: clip; }
-  html { scrollbar-color: var(--border) transparent; }
-  ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
+  html { scrollbar-color: color-mix(in srgb, var(--foreground) 35%, transparent) transparent; }
+  [data-sidebar=sidebar] {
+    --ring: var(--sidebar-ring);
+    scrollbar-color: color-mix(in srgb, var(--sidebar-accent-foreground) 30%, transparent) transparent;
+  }
+  ::selection { background: color-mix(in srgb, var(--foreground) 22%, transparent); }
+}
+
+/* Overrides for the shadcn parts, kept outside the layers so they beat the utility classes. */
+/* Focus: one solid 2px ring that reaches 3:1 (ink on paper, light pencil on dark paper), instead of the half-transparent halo. */
+:focus-visible { outline: 2px solid var(--ring) !important; outline-offset: 2px; --tw-ring-color: transparent !important; }
+/* Motion: short ease-out fades only. No blur, zoom, slide or press nudge. */
+[data-slot=dialog-overlay], [data-slot=sheet-overlay] { backdrop-filter: none; background: var(--overlay); }
+[data-slot=dialog-content], [data-slot=sheet-content] {
+  --tw-enter-scale: 1; --tw-exit-scale: 1;
+  --tw-enter-translate-x: 0; --tw-exit-translate-x: 0; --tw-enter-translate-y: 0; --tw-exit-translate-y: 0;
+  --tw-ease: ease-out;
+}
+[data-slot=accordion-content] { animation: none; }
+[data-slot=button]:active { translate: none; }
+/* Touch: taller rows in the mobile drawer, where sub-pages sit close together. */
+[data-mobile=true] :is([data-sidebar=menu-button], [data-sidebar=menu-sub-button]) { height: 2.5rem; }
+[data-mobile=true] [data-sidebar=menu-badge] { top: 50%; translate: 0 -50%; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

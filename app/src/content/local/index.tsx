@@ -55,16 +55,16 @@ function Today() {
         {rows.map((r) => (
           <Card key={r.key} className={ticks[r.key] ? 'opacity-60' : undefined}>
             <CardHeader className="flex flex-row items-start gap-3">
-              <Checkbox id={r.key} className="mt-0.5" checked={!!ticks[r.key]} onCheckedChange={(v) => toggle(r.key, v === true)} />
+              <Checkbox id={r.key} className="mt-1" checked={!!ticks[r.key]} onCheckedChange={(v) => toggle(r.key, v === true)} />
               <label htmlFor={r.key} className="grid flex-1 cursor-pointer gap-1">
                 <CardTitle className="text-base leading-snug">{r.group}</CardTitle>
                 <span className="text-sm text-muted-foreground">{r.date}</span>
               </label>
             </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+            <CardContent className="grid gap-4 sm:grid-cols-cells">
               {r.cells.map((c, i) => (
-                <div key={i} className="min-w-0 text-[0.9375rem] leading-relaxed">
-                  {r.cells.length === r.head.length - 1 && <div className="mb-1 text-xs font-medium text-muted-foreground">{r.head[i + 1]}</div>}
+                <div key={i} className="min-w-0 text-compact leading-relaxed">
+                  {r.cells.length === r.head.length - 1 && <div className="mb-1 tcf-label">{r.head[i + 1]}</div>}
                   <Inline text={c} />
                 </div>
               ))}

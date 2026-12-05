@@ -142,8 +142,8 @@ export function CheckTable({ id }: { id: keyof typeof checklists }) {
   const { ticks, toggle } = useChecks()
   const list: Checklist = checklists[id]
   return (
-    <div className="tcf-table">
-      <Table className="min-w-[560px]">
+    <div className="tcf-table tcf-wide">
+      <Table>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10"><span className="sr-only">Done</span></TableHead>

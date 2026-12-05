@@ -30,9 +30,8 @@ import vocab from './pages/vocab.mdx'
 import answers from './pages/answers.mdx'
 import method from './pages/method.mdx'
 
-export type Skill = 'ce' | 'co' | 'ee' | 'eo' | 'gr'
-export type Page = { id: string; label: string; Page: MDXContent; skill?: Skill }
-export type Section = { id: string; label: string; group: 'Start' | 'Exam skills' | 'Toolkit'; skill?: Skill; Page?: MDXContent; subs: Page[] }
+export type Page = { id: string; label: string; Page: MDXContent }
+export type Section = { id: string; label: string; group: 'Start' | 'Exam skills' | 'Toolkit'; Page?: MDXContent; subs: Page[] }
 
 export const sections: Section[] = [
   { id: 'overview', label: 'Overview', group: 'Start', Page: overview, subs: [] },
@@ -41,10 +40,9 @@ export const sections: Section[] = [
     id: 'lr',
     label: 'Reading & listening',
     group: 'Exam skills',
-    skill: 'ce',
     subs: [
       { id: 'reading', label: 'Reading patterns', Page: cePatterns },
-      { id: 'listening', label: 'Listening patterns', Page: coPatterns, skill: 'co' },
+      { id: 'listening', label: 'Listening patterns', Page: coPatterns },
       { id: 'traps', label: 'Trap sheet', Page: lrTraps },
       { id: 'daily', label: 'Practice session', Page: lrDaily },
       { id: 'plan', label: 'Which questions', Page: lrPlan },
@@ -55,7 +53,6 @@ export const sections: Section[] = [
     id: 'writing',
     label: 'Writing',
     group: 'Exam skills',
-    skill: 'ee',
     subs: [
       { id: 'plan', label: 'Types & checklist', Page: writingPlan },
       { id: 't1', label: 'T1 · Message', Page: writingT1 },
@@ -68,7 +65,6 @@ export const sections: Section[] = [
     id: 'speaking',
     label: 'Speaking',
     group: 'Exam skills',
-    skill: 'eo',
     subs: [
       { id: 'start', label: 'Start here', Page: speakingStart },
       { id: 't1', label: 'T1 · Interview', Page: speakingT1 },
@@ -81,7 +77,6 @@ export const sections: Section[] = [
     id: 'grammar',
     label: 'Grammar',
     group: 'Toolkit',
-    skill: 'gr',
     subs: [
       { id: 'map', label: 'Start here', Page: grammarMap },
       { id: 'conj', label: 'Conjugation', Page: grammarConj },

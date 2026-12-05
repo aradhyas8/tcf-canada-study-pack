@@ -1,18 +1,21 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTheme } from 'next-themes'
-import { ArrowLeftIcon, ArrowRightIcon, FileTextIcon, HashIcon, ListTreeIcon, MoonIcon, SearchIcon, SunIcon } from 'lucide-react'
+import {
+  ArrowLeftIcon, ArrowRightIcon, BookAIcon, BookOpenIcon, CalendarCheckIcon, CalendarRangeIcon, CompassIcon, FileTextIcon, GraduationCapIcon,
+  HashIcon, LanguagesIcon, ListTreeIcon, MicIcon, MoonIcon, NotebookPenIcon, PenLineIcon, SearchIcon, SunIcon,
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { Kbd } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarHeader,
   SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSub, SidebarMenuSubButton,
   SidebarMenuSubItem, SidebarProvider, SidebarTrigger, useSidebar,
 } from '@/components/ui/sidebar'
 import { mdxComponents } from './content/components'
 import { buildHits } from './content/search'
-import { sections, type Skill } from './content/sections'
+import { sections } from './content/sections'
 
 // The study plan, Today view and countdown run only on your computer (`npm run dev`).
 // In the website build DEV is false, so this import and everything behind it are left out.
@@ -39,6 +42,16 @@ const go = (r: Route) => {
 const pages: (Route & { label: string })[] = sections.flatMap((s) =>
   s.subs.length ? s.subs.map((p) => ({ section: s.id, sub: p.id, label: p.label })) : [{ section: s.id, label: s.label }],
 )
+// sidebar order (local views first), for the quick actions
+const allPages: (Route & { label: string })[] = [...LOCAL.map((l) => ({ section: l.id, label: l.label })), ...pages]
+const pageIndex = (r: Route, list = pages) => list.findIndex((p) => p.section === r.section && p.sub === r.sub)
+
+const ICONS: Record<string, typeof FileTextIcon> = {
+  today: CalendarCheckIcon, plan: CalendarRangeIcon, overview: CompassIcon, method: GraduationCapIcon, lr: BookOpenIcon,
+  writing: PenLineIcon, speaking: MicIcon, grammar: BookAIcon, vocab: LanguagesIcon, answers: NotebookPenIcon,
+}
+const iconFor = (id: string) => ICONS[id] ?? FileTextIcon
+const MOD_K = /Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
 
 function useRoute() {
   const [route, setRoute] = useState(readHash)
@@ -70,7 +83,12 @@ function ThemeToggle() {
   )
 }
 
-function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
+function Search({ open, setOpen, route }: { open: boolean; setOpen: (v: boolean) => void; route: Route }) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const dark = resolvedTheme === 'dark'
+  const i = pageIndex(route, allPages)
+  const prev = i > 0 ? allPages[i - 1] : undefined
+  const next = i >= 0 ? allPages[i + 1] : undefined
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest('input, textarea, [contenteditable]')
@@ -87,12 +105,42 @@ function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => voi
     setOpen(false)
     go(r)
   }
+  const toggleTheme = () => {
+    setOpen(false)
+    setTheme(dark ? 'light' : 'dark')
+  }
   return (
-    <CommandDialog open={open} onOpenChange={setOpen} title="Search the study pack" description="Jump to any section, task or topic">
-      <Command>
+    <CommandDialog className="bg-popover-glass backdrop-blur-glass" open={open} onOpenChange={setOpen} title="Search the study pack" description="Jump to any section, task or topic">
+      <Command className="bg-transparent">
       <CommandInput placeholder="Search sections, tasks, grammar topics…" />
-      <CommandList className="max-h-[min(420px,60vh)]">
-        <CommandEmpty>Nothing matches. Try a French keyword, e.g. “subjonctif”.</CommandEmpty>
+      <CommandList className="max-h-search">
+        <CommandEmpty className="px-4 text-left">Nothing matches. Try a French keyword, e.g. “subjonctif”.</CommandEmpty>
+        <CommandGroup heading="Quick actions">
+          {Local && (
+            <CommandItem value="Go to Today" onSelect={() => pick({ section: 'today' })}>
+              <CalendarCheckIcon />
+              Go to Today
+            </CommandItem>
+          )}
+          {next && (
+            <CommandItem value="Next page" keywords={[next.label]} onSelect={() => pick(next)}>
+              <ArrowRightIcon />
+              Next page
+              <span data-slot="command-shortcut" className="ml-auto shrink-0 truncate text-xs text-muted-foreground">{next.label}</span>
+            </CommandItem>
+          )}
+          {prev && (
+            <CommandItem value="Previous page" keywords={[prev.label]} onSelect={() => pick(prev)}>
+              <ArrowLeftIcon />
+              Previous page
+              <span data-slot="command-shortcut" className="ml-auto shrink-0 truncate text-xs text-muted-foreground">{prev.label}</span>
+            </CommandItem>
+          )}
+          <CommandItem value="Toggle dark mode" keywords={['switch', 'theme', 'light', 'dark', 'mode']} onSelect={toggleTheme}>
+            {dark ? <SunIcon /> : <MoonIcon />}
+            {dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          </CommandItem>
+        </CommandGroup>
         {sections.map((s) => (
           <CommandGroup key={s.id} heading={s.label}>
             {hits.filter((h) => h.section === s.id).map((h, i) => {
@@ -102,7 +150,7 @@ function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => voi
                 <CommandItem key={i} value={`${s.label} ${sub?.label ?? ''} ${h.text} ${i}`} onSelect={() => pick(h)}>
                   <Icon />
                   <span className="truncate">{h.text}</span>
-                  {h.kind !== 'page' && sub && <span className="ml-auto shrink-0 text-xs text-muted-foreground">{sub.label}</span>}
+                  {h.kind !== 'page' && sub && <span data-slot="command-shortcut" className="ml-auto shrink-0 text-xs text-muted-foreground">{sub.label}</span>}
                 </CommandItem>
               )
             })}
@@ -114,78 +162,70 @@ function Search({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => voi
   )
 }
 
-const Dot = ({ skill }: { skill?: Skill }) =>
-  skill ? <span data-skill={skill} className="size-2 shrink-0 rounded-full bg-(--skill)" /> : <span className="size-2 shrink-0" />
-
-function AppSidebar({ route, onSearch }: { route: Route; onSearch: () => void }) {
+function AppSidebar({ route }: { route: Route }) {
   const { setOpenMobile } = useSidebar()
   const nav = (r: Route) => {
     setOpenMobile(false)
     go(r)
   }
-  const groups = [...new Set(sections.map((s) => s.group))]
   return (
     <Sidebar>
       <SidebarHeader className="gap-3">
-        <div className="flex items-center gap-2.5 px-2 pt-1">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-[0.6875rem] font-bold tracking-wide text-primary-foreground">B2</div>
+        <div className="flex items-center gap-3 px-2 pt-1">
+          <div className="flex size-8 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">B2</div>
           <div className="grid leading-tight">
-            <span className="text-sm font-semibold">TCF Canada</span>
-            <span className="text-xs text-muted-foreground">Study pack</span>
+            <span className="text-sm font-semibold text-sidebar-accent-foreground">TCF Canada</span>
+            <span className="text-xs">Study pack</span>
           </div>
         </div>
-        <Button variant="outline" className="h-9 justify-start gap-2 bg-background px-2.5 font-normal text-muted-foreground shadow-none" onClick={onSearch}>
-          <SearchIcon />
-          Search
-          <Kbd className="ml-auto text-foreground/70">{/Mac|iP/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</Kbd>
-        </Button>
       </SidebarHeader>
       <SidebarContent>
-        {groups.map((g) => (
-          <SidebarGroup key={g}>
-            <SidebarGroupLabel>{g}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {sections.filter((s) => s.group === g).map((s) => {
-                  const open = route.section === s.id
-                  return (
-                    <SidebarMenuItem key={s.id} data-skill={s.skill}>
-                      <SidebarMenuButton isActive={open} className="tcf-nav" onClick={() => nav({ section: s.id })}>
-                        <Dot skill={s.skill} /> {s.label}
-                      </SidebarMenuButton>
-                      {s.subs.length > 0 && !open && <SidebarMenuBadge className="font-normal text-muted-foreground">{s.subs.length}</SidebarMenuBadge>}
-                      {s.subs.length > 0 && open && (
-                        <SidebarMenuSub className="tcf-subnav">
-                          {s.subs.map((sub) => (
-                            <SidebarMenuSubItem key={sub.id}>
-                              <SidebarMenuSubButton asChild isActive={route.sub === sub.id}>
-                                <button type="button" className="w-full" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
-                              </SidebarMenuSubButton>
-                            </SidebarMenuSubItem>
-                          ))}
-                        </SidebarMenuSub>
-                      )}
-                    </SidebarMenuItem>
-                  )
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-        {Local && (
-          <SidebarGroup className="mx-2 mt-auto mb-2 w-auto rounded-lg border border-dashed">
-            <SidebarGroupLabel>Only on your computer</SidebarGroupLabel>
+        <nav aria-label="Study pack">
+        <SidebarGroup>
+          <SidebarGroupContent>
             <SidebarMenu>
-              {LOCAL.map((l) => (
-                <SidebarMenuItem key={l.id}>
-                  <SidebarMenuButton isActive={route.section === l.id} className="tcf-nav" onClick={() => nav({ section: l.id })}>
-                    <Dot /> {l.label}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {LOCAL.map((l) => {
+                const Icon = iconFor(l.id)
+                return (
+                  <SidebarMenuItem key={l.id}>
+                    <SidebarMenuButton isActive={route.section === l.id} aria-current={route.section === l.id ? 'page' : undefined} className="tcf-nav" onClick={() => nav({ section: l.id })}>
+                      <Icon />
+                      <span>{l.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                )
+              })}
+              {sections.map((s) => {
+                const open = route.section === s.id
+                const Icon = iconFor(s.id)
+                return (
+                  <SidebarMenuItem key={s.id}>
+                    <SidebarMenuButton isActive={open} aria-current={open && !s.subs.length ? 'page' : undefined} className="tcf-nav" onClick={() => nav({ section: s.id })}>
+                      <Icon />
+                      <span>
+                        {s.label}
+                        {s.subs.length > 0 && <span className="sr-only">, {s.subs.length} pages</span>}
+                      </span>
+                    </SidebarMenuButton>
+                    {s.subs.length > 0 && !open && <SidebarMenuBadge aria-hidden className="font-normal">{s.subs.length}</SidebarMenuBadge>}
+                    {s.subs.length > 0 && open && (
+                      <SidebarMenuSub className="tcf-subnav">
+                        {s.subs.map((sub) => (
+                          <SidebarMenuSubItem key={sub.id}>
+                            <SidebarMenuSubButton asChild isActive={route.sub === sub.id}>
+                              <button type="button" aria-current={route.sub === sub.id ? 'page' : undefined} className="w-full" onClick={() => nav({ section: s.id, sub: sub.id })}>{sub.label}</button>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    )}
+                  </SidebarMenuItem>
+                )
+              })}
             </SidebarMenu>
-          </SidebarGroup>
-        )}
+          </SidebarGroupContent>
+        </SidebarGroup>
+        </nav>
       </SidebarContent>
     </Sidebar>
   )
@@ -207,7 +247,7 @@ function OnThisPage({ pageKey }: { pageKey: string }) {
   if (items.length < 3) return null
   const [section, sub] = pageKey.split('/')
   return (
-    <nav aria-label="On this page" className="sticky top-20 hidden max-h-[calc(100svh-6rem)] self-start overflow-y-auto pb-6 text-[0.8125rem] xl:block">
+    <nav aria-label="On this page" className="sticky top-20 hidden max-h-toc self-start overflow-y-auto pb-6 text-caption xl:block">
       <p className="mb-2 font-medium text-muted-foreground">On this page</p>
       {items.map((it) => (
         <a
@@ -225,15 +265,15 @@ function OnThisPage({ pageKey }: { pageKey: string }) {
 }
 
 function PrevNext({ route }: { route: Route }) {
-  const i = pages.findIndex((p) => p.section === route.section && p.sub === route.sub)
+  const i = pageIndex(route)
   if (i < 0) return null
   const link = (p: (typeof pages)[number] | undefined, dir: 'prev' | 'next') =>
     p ? (
-      <a href={href(p)} className={`tcf-pager ${dir === 'next' ? 'text-right' : ''}`}>
-        <span className="flex items-center gap-1.5 text-xs text-muted-foreground" style={{ justifyContent: dir === 'next' ? 'flex-end' : undefined }}>
-          {dir === 'prev' && <ArrowLeftIcon className="size-3.5" />}
+      <a href={href(p)} data-dir={dir} className={`tcf-pager ${dir === 'next' ? 'text-right' : ''}`}>
+        <span className={`flex items-center gap-2 text-xs ${dir === 'next' ? 'justify-end' : 'text-muted-foreground'}`}>
+          {dir === 'prev' && <ArrowLeftIcon className="size-4" />}
           {dir === 'prev' ? 'Previous' : 'Next'}
-          {dir === 'next' && <ArrowRightIcon className="size-3.5" />}
+          {dir === 'next' && <ArrowRightIcon className="size-4" />}
         </span>
         <span className="font-medium">{p.label}</span>
       </a>
@@ -253,32 +293,40 @@ export default function App() {
   const section = sections.find((s) => s.id === route.section)
   const sub = section?.subs.find((s) => s.id === route.sub)
   const Page = sub?.Page ?? section?.Page
-  const skill = sub?.skill ?? section?.skill ?? 'ce'
   const title = local?.label ?? sub?.label ?? section?.label
   const pageKey = `${route.section}/${route.sub ?? ''}`
 
   return (
     <SidebarProvider>
-      <AppSidebar route={route} onSearch={() => setSearchOpen(true)} />
-      <SidebarInset className="min-w-0" data-skill={skill}>
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
+      <AppSidebar route={route} />
+      <SidebarInset className="min-w-0 bg-transparent">
+        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-glass px-4 backdrop-blur-glass">
+          <SidebarTrigger className="-ml-1 max-md:size-9" />
+          <Separator orientation="vertical" className="mr-1 data-vertical:h-4" />
           <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
-            {section && <Dot skill={section.skill} />}
-            <span className={sub ? 'truncate text-muted-foreground' : 'truncate font-medium'}>{local?.label ?? section?.label}</span>
+            <span className={sub ? 'truncate text-foreground/80' : 'truncate font-medium'}>{local?.label ?? section?.label}</span>
             {sub && <><span className="text-muted-foreground/60">/</span><span className="truncate font-medium">{sub.label}</span></>}
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="sm"
+              className="hidden w-48 justify-start gap-2 bg-transparent font-normal text-muted-foreground shadow-none md:inline-flex dark:bg-transparent"
+              onClick={() => setSearchOpen(true)}
+            >
+              <SearchIcon />
+              Search
+              <Kbd className="ml-auto">{MOD_K}</Kbd>
+            </Button>
             <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setSearchOpen(true)} aria-label="Search">
               <SearchIcon />
             </Button>
             <ThemeToggle />
           </div>
         </header>
-        <div className="mx-auto grid w-full max-w-[66rem] gap-14 px-4 pt-10 pb-24 sm:px-8 xl:grid-cols-[minmax(0,1fr)_12.5rem]">
-          <main className="min-w-0" data-page key={pageKey}>
-            <h1 className="mb-8 text-[2rem] leading-tight font-bold tracking-[-0.035em] text-balance sm:text-[2.4rem]">{title}</h1>
+        <div className="mx-auto grid w-full max-w-content gap-16 px-5 pt-12 pb-24 sm:px-8 sm:pt-16 xl:grid-cols-page">
+          <main className="min-w-0 max-w-measure" data-page key={pageKey}>
+            <h1 className="tcf-title">{title}</h1>
             {local && Local ? (
               <Suspense fallback={<p className="text-muted-foreground">Loading your plan…</p>}>
                 <Local view={local.id} />
@@ -293,7 +341,7 @@ export default function App() {
           <OnThisPage pageKey={pageKey} />
         </div>
       </SidebarInset>
-      <Search open={searchOpen} setOpen={setSearchOpen} />
+      <Search open={searchOpen} setOpen={setSearchOpen} route={route} />
     </SidebarProvider>
   )
 }
